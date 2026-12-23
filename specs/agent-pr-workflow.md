@@ -8,12 +8,13 @@ Agents ship every change without the owner driving any step. They open a PR, han
 
 ## This repo
 
-- Default branch `main`. Required checks: `lint`, `test`. Branch protection: PR required, **0 approvals**, conversations resolved, no force pushes or deletion. Auto-merge is allowed; head branches are deleted on merge. Labels `hold`, `needs-owner` and `deploy-freeze` exist.
+- Default branch `main`. Required checks: `lint (24.x)`, `test (24.x)`. Branch protection: PR required, **0 approvals**, conversations resolved, no force pushes or deletion. Auto-merge is allowed; head branches are deleted on merge. Labels `hold`, `needs-owner` and `deploy-freeze` exist.
 - Local checks before every push: `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 - Railway: project `poke-battle` (`f0eb35a8-3ccb-431e-b3f4-712c0aee38fa`), service `poke-battle`, environment `production`. Deploys from `main` with **Wait for CI** on, so a deploy starts only after the required checks pass on `main`. Public URL `https://poke.tomslanda.com`.
 - The Railway project is named `poke-battle`. The service sleeps when idle, so the first request after a deploy can take several seconds. Use a 30-second timeout.
 - Unknown paths return the Nuxt HTML shell with a 200, so only `/api/health` (JSON `{"ok":true}`) proves the server is up, and `/api/teams` returning 401 JSON proves the API and auth are wired.
-- Railway PR environments are on: each PR gets a `poke-battle-pr-<n>` environment. Only `production` is verified.
+- Railway PR environments are on: each PR gets a `poke-pr-<n>` environment with no public domain. Only `production` is verified.
+- The required checks' names include the Node version from the CI matrix (`node-version: [24.x]` in `lint.yml` and `test.yml`). Changing it renames the checks, which then block every PR until the ruleset is updated, so it is a stop-list change.
 - After a PR that changes auth deploys, open a `needs-owner` issue asking the owner to sign in once. Agents never sign in with the owner's accounts.
 - Agents run `gh` as the owner, so their PRs are the owner's and GitHub can't take an approval from them. No approval is required.
 - CodeRabbit is the only reviewer. Its free tier rate-limits reviews, and an over-limit PR gets "Review limit reached" instead of a review.

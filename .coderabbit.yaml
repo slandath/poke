@@ -19,7 +19,7 @@ reviews:
         scope beyond a small clarification.
     - path: ".github/workflows/**"
       instructions: >-
-        Required checks: lint, test. Flag any change that weakens them:
+        Required checks: lint (24.x), test (24.x). Flag any change that weakens them:
         removed steps, narrowed triggers, renamed jobs, broader permissions.
 knowledge_base:
   code_guidelines:
