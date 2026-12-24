@@ -1,3 +1,5 @@
+> House rules, file template, and project layout contract: [ORGANIZATION.md](/Users/tomslanda/Projects/ORGANIZATION.md)
+
 # poke — Nuxt team-builder for Pokémon games
 
 Nuxt 4 + Vue + Tailwind single-page app: search PokéAPI opponents, surface
