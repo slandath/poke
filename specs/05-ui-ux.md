@@ -5,16 +5,17 @@
 **Amendment (2026-12-22):** game versions display as proper game names (decision 10); slugs stay in URLs, forms, and storage.
 **Amendment (2026-12-24, owner):** login wall (spec 04). The signed-out drawer shows only **Log in**, because signed-out visitors only ever see `/login`. The welcome page is gone: `/` sends a signed-in user to Teams, and a guest to `/login`.
 **Amendment (2026-12-22, owner; written into this spec 2026-12-24):** icon-only action buttons (decision 11). The Add, Remove, Enshrine team, Look up, and Delete memorial buttons drop their visible text. The login, welcome, and guide link-buttons and the theme menu keep their text.
+**Amendment (2026-12-27, owner):** the brand is **Poke** (was **Poke-go**) in the navbar and page title, after the repo, folder and Railway project were renamed to `poke`.
 **Stack:** stock Bootstrap 5.3 + Bootstrap Icons, wired like mtgPrice; server-rendered Go templates, checked-in views
 **Supersedes:** nothing — first visual design spec; the four feature specs' behavior and acceptance are unchanged
 
 ## Goal
 
-Give poke-go a deliberate visual design so it reads as a finished companion tool, not scaffolding: one Bootstrap layout across every page, stock Bootstrap look in dark or light mode, and guides that no longer look like a separate app.
+Give poke a deliberate visual design so it reads as a finished companion tool, not scaffolding: one Bootstrap layout across every page, stock Bootstrap look in dark or light mode, and guides that no longer look like a separate app.
 
 ## Known facts
 
-- Stack: server-rendered Go templates; single stylesheet `resources/css/app.css` (currently `@import 'tailwindcss'` for base/reset plus ~340 lines of hand-written guide and recommendation CSS). No component library, no Bootstrap dependency in poke-go yet.
+- Stack: server-rendered Go templates; single stylesheet `resources/css/app.css` (currently `@import 'tailwindcss'` for base/reset plus ~340 lines of hand-written guide and recommendation CSS). No component library, no Bootstrap dependency in poke yet.
 - No Tailwind utility classes are used in any template; only the guide/recommendation custom classes.
 - Styled today: guides (sidebar, tables, code blocks, pagination, action buttons), recommendations grid (3-column on desktop, stacked on mobile).
 - Unstyled: layout nav (bare links + logout form), welcome, login (two bare links), teams roster + forms, Hall of Fame list, lookup result + matchup blocks, status/error messages (bare `<p>`).
@@ -28,14 +29,14 @@ Give poke-go a deliberate visual design so it reads as a finished companion tool
 ## Decisions (locked)
 
 1. **Design language: Bootstrap like mtgPrice** — `bootstrap` + `bootstrap-icons` npm deps, CSS `@import` in `app.css`, theme overrides (if any) via `--bs-*` variables.
-2. **Stock Bootstrap palette to start** — Bootstrap's default theme (default primary blue, default components); no custom `--bs-*` brand overrides in this pass. A poke-go palette is a later option after seeing the stock look.
+2. **Stock Bootstrap palette to start** — Bootstrap's default theme (default primary blue, default components); no custom `--bs-*` brand overrides in this pass. A poke palette is a later option after seeing the stock look.
 3. **Dark mode via Bootstrap's documented toggler** — follow the documentation's solution (not hand-rolled):
    - `color-modes.js` logic from the Bootstrap docs, faithful: same `localStorage` key `theme`, Light / Dark / Auto options, `data-bs-theme` on `<html>`, Auto follows `prefers-color-scheme` and reacts to system changes, `aria-pressed` + active item state.
    - **Starts in Auto** when no choice is stored, so first load follows the OS color scheme (owner confirmed: the documentation's recommendation).
-   - Markup follows the docs' `ThemeToggler` dropdown (`#bd-theme` button with `data-bs-toggle="dropdown"` and Light / Dark / Auto `[data-bs-theme-value]` items with icons and a check on the active item), placed on the left side of the navbar immediately to the right of the **Poke-go** brand. The hamburger toggler stays on the right.
+   - Markup follows the docs' `ThemeToggler` dropdown (`#bd-theme` button with `data-bs-toggle="dropdown"` and Light / Dark / Auto `[data-bs-theme-value]` items with icons and a check on the active item), placed on the left side of the navbar immediately to the right of the **Poke** brand. The hamburger toggler stays on the right.
    - Icons use the `bootstrap-icons` font (`bi-circle-half`, `bi-sun-fill`, `bi-moon-stars-fill`, `bi-check2`) instead of the docs' inline SVG sprite; only the icon-swap line in the script is adjusted. Everything else stays faithful to the docs script.
    - Script loads at the top of the document so the stored/system theme applies before paint (no flash).
-4. **Navigation = mtgPrice's structure, all links inside the off-canvas drawer** — `navbar` with brand **Poke-go** on the left, the theme toggle immediately to its right, and the hamburger toggler on the far right, at every viewport (mtgPrice's `#navDrawer` is an `offcanvas-end` drawer at all breakpoints, so it is the only nav on desktop too). Drawer contains:
+4. **Navigation = mtgPrice's structure, all links inside the off-canvas drawer** — `navbar` with brand **Poke** on the left, the theme toggle immediately to its right, and the hamburger toggler on the far right, at every viewport (mtgPrice's `#navDrawer` is an `offcanvas-end` drawer at all breakpoints, so it is the only nav on desktop too). Drawer contains:
    - Signed in: **Teams**, **Lookup**, **Guides**, **Hall of Fame** (new top-level link — currently unreachable from the UI), then Log out as an icon-only button with an accessible name and tooltip.
    - Signed out: **Log in** only (amendment 2026-12-24).
    - Uses Bootstrap's offcanvas JS bundle (`bootstrap.bundle.min.js`), not hand-rolled toggling.
@@ -69,7 +70,7 @@ Out of scope:
 
 ## Acceptance
 
-- [x] Every page renders inside the Bootstrap layout: navbar with brand **Poke-go**, theme toggle, hamburger opening the off-canvas drawer with the correct links for signed-in vs. signed-out state; Hall of Fame appears in the drawer when signed in; the current page is marked `aria-current="page"`.
+- [x] Every page renders inside the Bootstrap layout: navbar with brand **Poke**, theme toggle, hamburger opening the off-canvas drawer with the correct links for signed-in vs. signed-out state; Hall of Fame appears in the drawer when signed in; the current page is marked `aria-current="page"`.
 - [x] Theme toggle works as in Bootstrap's docs: Light / Dark / Auto options; choice persists across reloads (`localStorage` key `theme`); Auto follows the OS preference and reacts when the OS changes; first visit with no stored choice follows the OS; no light flash before paint.
 - [x] Stock Bootstrap look in both modes: no custom brand overrides; components (buttons, forms, cards, alerts, badges, offcanvas, dropdown) are default Bootstrap; dark mode is legible everywhere.
 - [x] Mobile (~390px) and desktop: nav drawer opens and closes; no horizontal overflow on any page, including guide pages with wide tables.
@@ -78,7 +79,7 @@ Out of scope:
 - [x] Type badges are color-coded for all 18 types and readable in both modes on lookup, roster, and recommendations.
 - [x] Status and error messages render as Bootstrap alerts with accessible roles (`role="status"` / `role="alert"`).
 - [x] `go test ./...` passes; `go build ./...` succeeds (amended 2026-12-22 by spec 06 for the Go-only toolchain); production container still serves pages (Railway deploy verified or local container smoke test).
-- [x] Theme toggle sits on the left side of the navbar immediately to the right of the **Poke-go** brand on every viewport; the hamburger stays on the right.
+- [x] Theme toggle sits on the left side of the navbar immediately to the right of the **Poke** brand on every viewport; the hamburger stays on the right.
 - [x] Logout is an icon-only button (`bi-box-arrow-right`) with `aria-label="Log out"` and a Bootstrap tooltip reading "Log out" on hover/focus; icon-only navbar controls (theme toggle, hamburger, drawer close) have accessible names and matching tooltips.
 - [x] Teams, Lookup, and Hall of Fame show game names (e.g. "FireRed") in version selects, headings, and body text, while option values, URLs, and saved data still use the slug (e.g. `firered`).
 - [ ] The Add, Remove, Enshrine team, Look up, and Delete memorial buttons show only their icon, each with an `aria-label` and a matching Bootstrap tooltip naming the action (decision 11); the login buttons, guide link-buttons, and theme menu items still show their text.

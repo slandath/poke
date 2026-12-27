@@ -11,11 +11,11 @@ Agents ship every change the same way without the owner driving each step: open 
 
 ## Known facts
 
-- CodeRabbit is installed on `slandath/poke-go` (first seen on PR #3, 2026-12-22). It runs from its dashboard settings: profile **CHILL**, plan Advanced, "No configuration file from this repository applied" — the repo has no `.coderabbit.yaml`. mtgPrice has none either.
+- CodeRabbit is installed on `slandath/poke` (first seen on PR #3, 2026-12-22). It runs from its dashboard settings: profile **CHILL**, plan Advanced, "No configuration file from this repository applied" — the repo has no `.coderabbit.yaml`. mtgPrice has none either.
 - CodeRabbit's free OSS allowance is **1 included review per hour**; a second PR within the hour is skipped with "Review limit reached" (PR #4, 2026-12-22).
 - Branch protection on `main` (spec 06, decision 6): PR required, **no required reviews**, **all conversations resolved**, `test` is the **required check** (set 2026-12-22), force pushes and deletion blocked, not enforced for admins.
 - Repo settings (2026-12-22): **auto-merge allowed**, head branches **deleted on merge**. Labels `hold`, `needs-owner` and `deploy-freeze` exist.
-- Railway: project `poke-go`, service `web`, environment `production`, deploys from `main` with **Wait for CI** on and healthcheck `/up`. Public URL `https://web-production-f3a1329e.up.railway.app`. Railway reports each deploy to GitHub as the commit status `poke-go - web` (`pending` → `success`/`failure`).
+- Railway: project `poke`, service `web`, environment `production`, deploys from `main` with **Wait for CI** on and healthcheck `/up`. Public URL `https://web-production-f3a1329e.up.railway.app`. Railway reports each deploy to GitHub as the commit status `poke - web` (`poke-go - web` before the 2026-12-27 rename) (`pending` → `success`/`failure`).
 - CodeRabbit also posts a `CodeRabbit` check on each PR; it is not required.
 - `test` comes from `ci.yml`, which a PR can change; with no required review, a PR could weaken the job and still pass (CodeRabbit finding on PR #3; spec 06 known limitation).
 - Agents run `gh` with the owner's account, so PRs they open are authored by the owner.
