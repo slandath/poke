@@ -63,7 +63,12 @@ func Options() laravel.Options {
 				Scopes:       []string{"identify", "email"},
 				ClientID:     app.Env().String("DISCORD_CLIENT_ID", ""),
 				ClientSecret: app.Env().String("DISCORD_CLIENT_SECRET", ""),
-				User:         sociallogin.DiscordUser,
+				// Behind Railway's proxy the request looks like plain http, so a
+				// callback built from the request would not match the https
+				// redirect registered with Discord. GitHub reads GITHUB_REDIRECT_URI
+				// on its own; this custom provider has to be told.
+				RedirectURI: app.Env().String("DISCORD_REDIRECT_URI", ""),
+				User:        sociallogin.DiscordUser,
 			})
 
 			return nil
