@@ -1,7 +1,7 @@
 # 03 — FireRed Game Guides
 
 **Status:** Accepted (2026-12-22, owner; built and tested — unchecked acceptance boxes below are still open)
-**Amendment (2026-12-24, owner):** login wall: every page except login, OAuth and `/up` requires sign-in, and a signed-out visitor is redirected to `/login`. Guides are signed-in only. Also: Pokémon guides live in poke-go, and game-guide keeps non-Pokémon games only.
+**Amendment (2026-12-24, owner):** login wall: every page except login, OAuth and `/up` requires sign-in, and a signed-out visitor is redirected to `/login`. Guides are signed-in only. Also: Pokémon guides live in poke, and game-guide keeps non-Pokémon games only.
 **Stack:** stock Laravel Go, server-rendered `resources/views`, checked-in markdown/HTML
 
 ## Goal
@@ -11,7 +11,7 @@ Docs-like pages hosting cleaned game guides, starting with the existing FireRed 
 ## Known facts
 
 - Source: the in-repo `resources/guides/firered/`: cleaned markdown converted from `Pokemone FireRed-LeafGreen FAQ.txt`, including walkthrough per badge (first–seventh, elite-four, victory-road), `type-chart.md`, `abilities.md`, `attacks.md`, `ev-iv.md`, `natures.md`, `controls.md`, `version-exclusives.md`, `post-game/`, `faq.md`.
-- Guide home (owner decision 2026-12-24): Pokémon guides live in poke-go; the game-guide repo keeps guides for non-Pokémon games only. The original FAQ text and its converter are archived outside the repo.
+- Guide home (owner decision 2026-12-24): Pokémon guides live in poke; the game-guide repo keeps guides for non-Pokémon games only. The original FAQ text and its converter are archived outside the repo.
 - No admin UI in v1; guides ship as checked-in content rendered server-side (a Go markdown library at render time is fine; no SPA needed).
 
 ## Scope

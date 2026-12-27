@@ -28,7 +28,7 @@ func TestThemeToggleSitsNextToTheBrandOnTheLeft(t *testing.T) {
 
 	res := client.Get("/login").AssertOK()
 	res.AssertSeeInOrder(
-		`<a class="navbar-brand fw-semibold" href="/">Poke-go</a>`,
+		`<a class="navbar-brand fw-semibold" href="/">Poke</a>`,
 		`<div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme">`,
 		`id="bd-theme"`,
 		`class="navbar-toggler"`,

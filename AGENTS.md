@@ -1,4 +1,4 @@
-# poke-go — server-rendered Pokemon companion
+# poke — server-rendered Pokemon companion
 
 Stock Laravel Go (`go.laravel.com`), server-rendered `resources/views/*.html` + handlers, Postgres. Companion tool for playing through Pokemon games: per-game teams + Hall of Fame, PokeAPI lookup with 3-way team recommendations, FireRed game guides, GitHub + Discord auth. No Inertia unless a page earns it; no email/password.
 
