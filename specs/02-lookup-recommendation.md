@@ -29,11 +29,11 @@ Out of scope: base stats, abilities, moves, STAB, speed tiers, or any non-type w
 
 ## Acceptance
 
-- [ ] Search `pikachu` shows Electric + correct Weak/Resistant/Immune; unknown name shows "Pokemon not found".
-- [ ] With a 3-mon current-game team, all three recommendation views render with the same opponent, each naming a winner with its reason.
-- [ ] Empty current-game team → lookup still works; recommendation panel shows "add to your team to get picks".
-- [ ] Opponent of another game has no effect — recommendations always use the current game's team.
-- [ ] PokeAPI outage/rate limit → user message + no 500; cached repeat search avoids refetch.
+- [x] Search `pikachu` shows Electric + correct Weak/Resistant/Immune; unknown name shows "Pokemon not found". (tests: `TestLookupShowsPikachuMatchups`, `TestLookupUnknownPokemonShowsNotFound`; verified 2026-12-28, PR #13)
+- [x] With a 3-mon current-game team, all three recommendation views render with the same opponent, each naming a winner with its reason. (test: `TestLookupShowsThreeRecommendationViewsForTeam`; verified 2026-12-28, PR #13)
+- [x] Empty current-game team → lookup still works; recommendation panel shows "add to your team to get picks". (test: `TestLookupWithEmptyCurrentGameTeamShowsPrompt`; verified 2026-12-28, PR #13)
+- [x] Opponent of another game has no effect — recommendations always use the current game's team. (test: `TestRecommendationsUseCurrentGameTeamOnly`; verified 2026-12-28, PR #13)
+- [x] PokeAPI outage/rate limit → user message + no 500; cached repeat search avoids refetch. (tests: `TestLookupUpstreamFailuresShowUserMessage`, `TestLookupCachesPokemonAndAvoidsSecondFetch`; verified 2026-12-28, PR #13)
 - [x] Lookup is signed-in only: guest `GET /lookup` → 302 to `/login` (test: `TestGuestIsRedirectedToLogin`).
 
 ## Go test checks (`go test ./...`)

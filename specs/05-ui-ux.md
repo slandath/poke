@@ -82,7 +82,7 @@ Out of scope:
 - [x] Theme toggle sits on the left side of the navbar immediately to the right of the **Poke** brand on every viewport; the hamburger stays on the right.
 - [x] Logout is an icon-only button (`bi-box-arrow-right`) with `aria-label="Log out"` and a Bootstrap tooltip reading "Log out" on hover/focus; icon-only navbar controls (theme toggle, hamburger, drawer close) have accessible names and matching tooltips.
 - [x] Teams, Lookup, and Hall of Fame show game names (e.g. "FireRed") in version selects, headings, and body text, while option values, URLs, and saved data still use the slug (e.g. `firered`).
-- [ ] The Add, Remove, Enshrine team, Look up, and Delete memorial buttons show only their icon, each with an `aria-label` and a matching Bootstrap tooltip naming the action (decision 11); the login buttons, guide link-buttons, and theme menu items still show their text.
+- [x] The Add, Remove, Enshrine team, Look up, and Delete memorial buttons show only their icon, each with an `aria-label` and a matching Bootstrap tooltip naming the action (decision 11); the login buttons, guide link-buttons, and theme menu items still show their text. (tests: `TestTeamActionButtonsAreIconOnly`, `TestLookupButtonIsIconOnly`, `TestDeleteMemorialButtonIsIconOnly`, `TestLoginButtonsKeepTheirText`; tooltips checked on the running app; PR #13)
 
 ## Checks
 

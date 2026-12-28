@@ -26,10 +26,10 @@ Out of scope: admin upload/paste flow, bulk GameFAQs import pipeline, search acr
 
 ## Acceptance
 
-- [ ] `/guides` lists FireRed; opening it renders the index with walkthrough links intact.
-- [ ] Each walkthrough page (e.g. first-badge → victory-road) renders with readable tables on desktop and phone widths.
-- [ ] Type chart, version exclusives, and post-game pages all render from the checked-in files with no missing-asset 404s.
-- [ ] Flag off + unknown guide slug → 404; flag on is the only path that can expose a second guide.
+- [x] `/guides` lists FireRed; opening it renders the index with walkthrough links intact. (tests: `TestGuidesIndexListsFireRed`, `TestGuideIndexRendersWalkthroughLinks`; verified 2026-12-28, PR #13)
+- [x] Each walkthrough page (e.g. first-badge → victory-road) renders with readable tables on desktop and phone widths. (running-app check at 390px and 1280px: table cells no longer break words letter by letter (fixed in PR #13), wide tables scroll inside themselves, and no page scrolls sideways; screenshots on PR #13)
+- [x] Type chart, version exclusives, and post-game pages all render from the checked-in files with no missing-asset 404s. (test: `TestEveryCheckedInGuidePageRenders`; running-app check of all 26 guide URLs at both widths found no failed requests; verified 2026-12-28, PR #13)
+- [x] Flag off + unknown guide slug → 404; flag on is the only path that can expose a second guide. (tests: `TestUnknownGuideAndPageReturn`, `TestSecondGuideHiddenUntilGuidesFeatureFlagIsOn`; verified 2026-12-28, PR #13)
 - [x] Guides are signed-in only: a signed-out visitor is redirected to `/login` and returns to the same page after signing in (tests: `TestGuestIsRedirectedToLogin`, `TestLoginReturnsToIntendedPage`).
 
 ## Go test checks (`go test ./...`)

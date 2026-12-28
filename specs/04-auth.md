@@ -27,11 +27,11 @@ Out of scope: email/password storage, resets, Auth0/HubSpot, additional provider
 
 ## Acceptance
 
-- [ ] Guest hitting any page redirects to login; login page shows GitHub + Discord only.
-- [ ] GitHub login with verified email creates an account; same verified email via Discord links to it (one user, two providers).
-- [ ] Unverified email or cancelled OAuth → back to login with a message, no account created.
-- [ ] User A cannot read User B's team or memorial by id (not-found, same as missing).
-- [ ] Logout ends the session; next team request redirects to login.
+- [x] Guest hitting any page redirects to login; login page shows GitHub + Discord only. (tests: `TestGuestIsRedirectedToLogin`, `TestLoginPageOffersOnlyGitHubAndDiscord`; verified 2026-12-28, PR #13)
+- [x] GitHub login with verified email creates an account; same verified email via Discord links to it (one user, two providers). (tests: `TestPeopleCanSignUpWithGitHub`, `TestGitHubAccountLinksDiscordByVerifiedEmail`; the owner signed in on production with both GitHub and Discord on 2026-12-28 (#7); verified 2026-12-28, PR #13)
+- [x] Unverified email or cancelled OAuth → back to login with a message, no account created. (tests: `TestUnverifiedEmailsCannotSignUp`, `TestCancelledLoginsReturnToLogin`; verified 2026-12-28, PR #13)
+- [x] User A cannot read User B's team or memorial by id (not-found, same as missing). (tests: `TestUsersOnlySeeTheirOwnMemorials`, `TestUsersCannotDeleteEachOthersMemorials` (404); teams are only looked up by the signed-in user and version, never by id; verified 2026-12-28, PR #13)
+- [x] Logout ends the session; next team request redirects to login. (test: `TestLogoutEndsTheSession`; verified 2026-12-28, PR #13)
 
 ## Go test checks (`go test ./...`)
 

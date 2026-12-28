@@ -118,7 +118,8 @@ func TestUnverifiedEmailsCannotSignUp(t *testing.T) {
 	profile.EmailVerified = false
 	github := client.FakeSocial(social.GitHub, profile)
 
-	github.Get("/auth/github/callback").AssertRedirect("/login")
+	github.Get("/auth/github/callback").AssertRedirect("/login").
+		AssertSee("We couldn't confirm your email address.")
 
 	client.AssertDatabaseMissing("users", db.Values{"email": "ash@example.com"})
 }
@@ -128,6 +129,7 @@ func TestCancelledLoginsReturnToLogin(t *testing.T) {
 
 	client.FakeSocialDenied(social.GitHub).Get("/auth/github/callback").AssertRedirect("/login").
 		AssertSee("Login was cancelled.")
+	client.AssertDatabaseEmpty("users")
 }
 
 func TestUnknownProvidersAreNotFound(t *testing.T) {
@@ -175,4 +177,45 @@ func TestDiscordUsesTheConfiguredRedirectURI(t *testing.T) {
 	client.Get("/auth/discord/redirect").
 		AssertRedirectContains("https://discord.com/oauth2/authorize").
 		AssertRedirectContains("redirect_uri=https%3A%2F%2Fpoke.example.com%2Fauth%2Fdiscord%2Fcallback")
+}
+
+func TestLoginPageOffersOnlyGitHubAndDiscord(t *testing.T) {
+	client := tests.New(t)
+
+	res := client.Get("/login").AssertOK()
+	res.AssertSeeHTML(`href="/auth/github/redirect"`)
+	res.AssertSeeHTML(`href="/auth/discord/redirect"`)
+	res.AssertDontSee(`type="password"`)
+	res.AssertDontSee(`type="email"`)
+	res.AssertDontSee(`/auth/google`)
+}
+
+func TestGitHubAccountLinksDiscordByVerifiedEmail(t *testing.T) {
+	client := tests.New(t)
+	client.FakeSocial(social.GitHub, githubProfile()).
+		Get("/auth/github/callback").AssertRedirect("/teams")
+	client.Post("/logout", nil).AssertRedirect("/login")
+
+	profile := discordProfile()
+	profile.Email = "ash@example.com"
+	client.FakeSocial("discord", profile).
+		Get("/auth/discord/callback").AssertRedirect("/teams")
+
+	client.AssertDatabaseCount("users", 1)
+	client.AssertDatabaseHas("users", db.Values{
+		"email":       "ash@example.com",
+		"provider":    "github",
+		"provider_id": "github-123",
+	})
+}
+
+func TestLogoutEndsTheSession(t *testing.T) {
+	client := tests.New(t)
+	github := client.FakeSocial(social.GitHub, githubProfile())
+	github.Get("/auth/github/callback").AssertRedirect("/teams")
+	client.Get("/teams").AssertOK().AssertSee("Ash Ketchum")
+
+	client.Post("/logout", nil).AssertRedirect("/login")
+
+	client.Get("/teams").AssertRedirect("/login")
 }
