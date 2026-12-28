@@ -164,3 +164,15 @@ func TestSecondProviderLinksRegardlessOfEmailCase(t *testing.T) {
 	client.AssertDatabaseMissing("users", db.Values{"email": "ash@example.com"})
 	client.AssertDatabaseHas("users", db.Values{"id": existing.ID, "provider": "github"})
 }
+
+func TestDiscordUsesTheConfiguredRedirectURI(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{
+		"DISCORD_CLIENT_ID":     "discord-client",
+		"DISCORD_CLIENT_SECRET": "discord-secret",
+		"DISCORD_REDIRECT_URI":  "https://poke.example.com/auth/discord/callback",
+	}))
+
+	client.Get("/auth/discord/redirect").
+		AssertRedirectContains("https://discord.com/oauth2/authorize").
+		AssertRedirectContains("redirect_uri=https%3A%2F%2Fpoke.example.com%2Fauth%2Fdiscord%2Fcallback")
+}

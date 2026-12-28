@@ -11,6 +11,7 @@ Typical Laravel-app accounts with OAuth via GitHub and Discord only. No email/pa
 ## Known facts
 
 - mtgPrice precedent: GitHub via the framework's social login, Discord as a registered OAuth2 provider; same verified email on a second provider links into the existing account instead of creating a duplicate; new accounts need a verified email; cancelled logins return to the login page; banned users (until `ban_expires`) are logged out on next request and refused re-login.
+- Callback URLs (agent decision, PR #11): production sets `GITHUB_REDIRECT_URI` and `DISCORD_REDIRECT_URI` to `https://poke.tomslanda.com/auth/<provider>/callback`, matching the URL registered with each provider. They must be explicit: behind Railway's proxy the app sees plain `http`, so a callback built from the request would not match.
 - Current poke app uses Better Auth (GitHub + email/password) — the rewrite drops passwords entirely.
 
 ## Scope
