@@ -1,6 +1,6 @@
 # 02 — Lookup + 3-Way Recommendation
 
-**Status:** Accepted (2026-12-22, owner; built and tested — unchecked acceptance boxes below are still open)
+**Status:** Accepted (2026-12-22, owner; built and tested, every acceptance box checked in PR #13)
 **Amendment (2026-12-24, owner):** login wall: every page except login, OAuth and `/up` requires sign-in, and a signed-out visitor is redirected to `/login`. Lookup is signed-in only.
 **Stack:** stock Laravel Go, server-rendered, PokeAPI via cached server client
 
