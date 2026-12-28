@@ -1,6 +1,7 @@
 # 01 — Teams + Hall of Fame
 
-**Status:** Accepted (2026-12-22, owner; built and tested — unchecked acceptance boxes below are still open)
+**Status:** Accepted (2026-12-22, owner; built and tested, every acceptance box checked in PR #13)
+**Amendment (2026-12-28, owner, PR #15):** enshrining an empty team redirects back to the team with an error message instead of returning a 400, like every other rejected form in the app (issue #1).
 **Stack:** stock Laravel Go, server-rendered `resources/views`, Postgres, `go test ./...`
 
 ## Goal
@@ -33,6 +34,6 @@ Out of scope: nicknames, battle stats beyond PokeAPI passthrough, version-legali
 
 ## Go test checks (`go test ./...`)
 
-- Feature tests with `tests.New(t)` / HTTP client (`client.Get`, `client.Post`, etc.): active-team isolation per version, 6-max + duplicate guards, enshrine empty → 400 + message, enshrine 2 mons → memorial row + fresh active, HOF list newest-first + scoped by version, delete own enshrined cascades members, other user's id → 404, own active id via HOF delete → 404.
+- Feature tests with `tests.New(t)` / HTTP client (`client.Get`, `client.Post`, etc.): active-team isolation per version, 6-max + duplicate guards, enshrine empty → redirect back to the team with a "Team is empty." error and nothing enshrined (`TestEnshriningAnEmptyTeamFails`), enshrine 2 mons → memorial row + fresh active, HOF list newest-first + scoped by version, delete own enshrined cascades members, other user's id → 404, own active id via HOF delete → 404.
 - Rule unit tests for `canAddPokemon` / `canEnshrine` (pure, DB-free).
 - Auth wiring asserted once per family (401 logged-out); no live PokeAPI or real DB in unit scope — fake the PokeAPI client and use the repo's Postgres/PGlite-equivalent harness.
