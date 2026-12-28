@@ -45,17 +45,51 @@ func Callback(r *web.Request) *web.Response {
 }
 
 func findOrCreateUser(ctx context.Context, profile *social.Profile) (*models.User, error) {
-	linked, err := model.Query[models.User]().
-		WhereEq("provider", profile.Provider).
-		WhereEq("provider_id", profile.ID).
-		First(ctx)
-	if err == nil {
-		return &linked, nil
+	// A provider account seen before signs in as its user, whatever its email
+	// says now, so changing the email at a provider can't split the account.
+	user, err := linkedUser(ctx, profile)
+	if user != nil || err != nil {
+		return user, err
 	}
-	if !db.IsNotFound(err) {
+
+	user, err = userByVerifiedEmail(ctx, profile)
+	if user == nil || err != nil {
+		return user, err
+	}
+
+	account := models.SocialAccount{UserID: user.ID, Provider: profile.Provider, ProviderID: profile.ID}
+	if err := model.Create(ctx, &account); err != nil {
 		return nil, err
 	}
 
+	return user, nil
+}
+
+// linkedUser returns the user this provider account is linked to, or nil.
+func linkedUser(ctx context.Context, profile *social.Profile) (*models.User, error) {
+	account, err := model.Query[models.SocialAccount]().
+		WhereEq("provider", profile.Provider).
+		WhereEq("provider_id", profile.ID).
+		First(ctx)
+	if db.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	user, err := model.Query[models.User]().WhereEq("id", account.UserID).First(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+// userByVerifiedEmail finds the user with the profile's verified email, or
+// creates one, for a provider account that isn't linked yet. It returns nil
+// when the provider reports no verified email.
+func userByVerifiedEmail(ctx context.Context, profile *social.Profile) (*models.User, error) {
 	email := profile.VerifiedEmail()
 	if email == "" {
 		return nil, nil

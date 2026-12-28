@@ -219,3 +219,39 @@ func TestLogoutEndsTheSession(t *testing.T) {
 
 	client.Get("/teams").AssertRedirect("/login")
 }
+
+func TestSignUpRecordsTheProviderAccount(t *testing.T) {
+	client := tests.New(t)
+	client.FakeSocial(social.GitHub, githubProfile()).
+		Get("/auth/github/callback").AssertRedirect("/teams")
+
+	client.AssertDatabaseHas("social_accounts", db.Values{
+		"provider":    "github",
+		"provider_id": "github-123",
+	})
+}
+
+func TestDiscordStaysLinkedWhenItsEmailChanges(t *testing.T) {
+	client := tests.New(t)
+	client.FakeSocial(social.GitHub, githubProfile()).
+		Get("/auth/github/callback").AssertRedirect("/teams")
+	client.Post("/logout", nil).AssertRedirect("/login")
+
+	// First Discord sign-in links by the shared verified email.
+	discord := discordProfile()
+	discord.Email = "ash@example.com"
+	client.FakeSocial("discord", discord).
+		Get("/auth/discord/callback").AssertRedirect("/teams")
+	client.Post("/logout", nil).AssertRedirect("/login")
+	client.AssertDatabaseHas("social_accounts", db.Values{"provider": "discord", "provider_id": "discord-456"})
+
+	// Later the Discord email changes; the same Discord account still signs in
+	// as the same user instead of creating a second one.
+	discord.Email = "ash.new@example.com"
+	client.FakeSocial("discord", discord).
+		Get("/auth/discord/callback").AssertRedirect("/teams")
+	client.Get("/teams").AssertOK().AssertSee("Ash Ketchum")
+
+	client.AssertDatabaseCount("users", 1)
+	client.AssertDatabaseCount("social_accounts", 2)
+}
