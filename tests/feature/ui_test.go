@@ -131,3 +131,52 @@ func TestThemeScriptLoadsBeforePaint(t *testing.T) {
 
 	client.Get("/login").AssertOK().AssertSee(`<script src="/js/main.js"></script>`)
 }
+
+// iconButton is the markup spec 05 decision 11 asks for: an icon-only submit
+// button whose aria-label and tooltip both name the action.
+func iconButton(classes, label, icon string) string {
+	return `<button type="submit" class="` + classes + `" aria-label="` + label + `" data-bs-toggle="tooltip" data-bs-title="` + label + `"><i class="bi ` + icon + `" aria-hidden="true"></i></button>`
+}
+
+func TestTeamActionButtonsAreIconOnly(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	seedTeam(t, client, user, "scarlet", "Pikachu")
+	fakePikachu(t, client, "pikachu")
+
+	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
+	res.AssertSee(iconButton("btn btn-primary w-100", "Add", "bi-plus-lg"))
+	res.AssertSee(iconButton("btn btn-sm btn-danger", "Remove", "bi-trash"))
+	res.AssertSee(iconButton("btn btn-primary", "Enshrine team", "bi-trophy"))
+	res.AssertDontSee(`></i>Add</button>`)
+	res.AssertDontSee(`></i>Remove</button>`)
+	res.AssertDontSee(`></i>Enshrine team</button>`)
+}
+
+func TestLookupButtonIsIconOnly(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	res := client.ActingAs(user).Get("/lookup").AssertOK()
+	res.AssertSee(iconButton("btn btn-primary w-100", "Look up", "bi-search"))
+	res.AssertDontSee(`></i>Look up</button>`)
+}
+
+func TestDeleteMemorialButtonIsIconOnly(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	team := seedTeam(t, client, user, "scarlet", "Pikachu")
+	enshrine(t, client, team.ID)
+
+	res := client.ActingAs(user).Get("/hall-of-fame").AssertOK()
+	res.AssertSee(iconButton("btn btn-sm btn-danger", "Delete memorial", "bi-trash"))
+	res.AssertDontSee(`></i>Delete memorial</button>`)
+}
+
+func TestLoginButtonsKeepTheirText(t *testing.T) {
+	client := tests.New(t)
+
+	res := client.Get("/login").AssertOK()
+	res.AssertSee("Continue with GitHub")
+	res.AssertSee("Continue with Discord")
+}

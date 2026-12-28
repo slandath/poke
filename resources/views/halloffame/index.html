@@ -33,7 +33,7 @@
                 <form method="POST" action="/hall-of-fame/{{.ID}}" onsubmit="return confirm('Delete this memorial?')">
                     {{csrfField}}
                     {{methodField "DELETE"}}
-                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i>Delete memorial</button>
+                    <button type="submit" class="btn btn-sm btn-danger" aria-label="Delete memorial" data-bs-toggle="tooltip" data-bs-title="Delete memorial"><i class="bi bi-trash" aria-hidden="true"></i></button>
                 </form>
             </div>
         </article>

@@ -122,7 +122,8 @@ func TestInvalidVersionRedirectsWithMessage(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
 
-	client.ActingAs(user).Get("/teams?version=bogus").AssertRedirect("/teams")
+	client.ActingAs(user).Get("/teams?version=bogus").AssertRedirect("/teams").
+		AssertSee("Unknown game version.")
 }
 
 func TestPeopleCanAddPokemonToTheirTeam(t *testing.T) {
@@ -307,4 +308,67 @@ func TestInvalidSubmissionsShowAMessage(t *testing.T) {
 	client.ActingAs(user).WithHeader("Referer", "/teams").Post("/teams", url.Values{"pokemon": {"pikachu"}}).
 		AssertSee(`<div class="alert alert-danger" role="alert">`).
 		AssertSee("version field is required")
+}
+
+// memorial enshrines a seeded team with a title at a given time.
+func memorial(t *testing.T, client *laraveltest.Client, user *models.User, title string, at time.Time, names ...string) models.Team {
+	t.Helper()
+	team := seedTeam(t, client, user, "scarlet", names...)
+	if err := model.Update(client.Context(), &team, db.Values{
+		"status":       models.TeamEnshrined,
+		"title":        title,
+		"enshrined_at": at,
+	}); err != nil {
+		t.Fatalf("enshrining team: %v", err)
+	}
+	return team
+}
+
+func TestHallOfFameListsNewestFirst(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	memorial(t, client, user, "Older run", time.Now().Add(-48*time.Hour), "Pikachu")
+	memorial(t, client, user, "Newer run", time.Now().Add(-time.Hour), "Eevee")
+
+	client.ActingAs(user).Get("/hall-of-fame").AssertOK().
+		AssertSeeInOrder("Newer run", "Older run")
+}
+
+func TestMemorialsHaveNoAddOrRemoveControls(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	memorial(t, client, user, "First win", time.Now(), "Pikachu")
+
+	res := client.ActingAs(user).Get("/hall-of-fame").AssertOK()
+	res.AssertSee("First win")
+	res.AssertDontSee(`name="pokemon"`)
+	res.AssertDontSee(`aria-label="Add"`)
+	res.AssertDontSee(`aria-label="Remove"`)
+	res.AssertDontSee(`action="/teams`)
+}
+
+func TestDeletingAMemorialKeepsTheActiveTeam(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	old := memorial(t, client, user, "First win", time.Now(), "Pikachu")
+	seedTeam(t, client, user, "scarlet", "Charmander")
+	fakePikachu(t, client, "charmander")
+
+	signedIn := client.ActingAs(user)
+	signedIn.Delete(fmt.Sprintf("/hall-of-fame/%d", old.ID)).AssertRedirect("/hall-of-fame")
+
+	signedIn.Get("/teams?version=scarlet").AssertOK().AssertSee("Charmander")
+	client.AssertDatabaseHas("team_pokemon", db.Values{"name": "Charmander"})
+}
+
+func TestUsersOnlySeeTheirOwnMemorials(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	other := createUser(t, client, nil)
+	memorial(t, client, other, "Someone else's win", time.Now(), "Mewtwo")
+
+	client.ActingAs(user).Get("/hall-of-fame").AssertOK().
+		AssertSee("No enshrined teams yet.").
+		AssertDontSee("Someone else's win").
+		AssertDontSee("Mewtwo")
 }
