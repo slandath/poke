@@ -333,6 +333,9 @@
     padding: 0.4rem 0.6rem;
     text-align: left;
     vertical-align: top;
+    /* .guide-content breaks words anywhere, which let narrow screens crush
+       columns to one letter per line. Keep words whole; the table scrolls. */
+    overflow-wrap: normal;
 }
 
 .guide-content th {

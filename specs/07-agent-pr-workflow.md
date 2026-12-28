@@ -96,11 +96,11 @@ Out of scope:
 
 - [x] `AGENTS.md` has the "Pull Requests" section pointing to this spec, and its "Specs" section carries decision 9 and the move-to-next-spec rule (PR #4).
 - [x] `.coderabbit.yaml` exists, CodeRabbit's summary on the next PR shows it applied, and the profile is CHILL (PR #6: review info lists `.coderabbit.yaml`, profile CHILL).
-- [ ] On a real PR, an agent: opens it unprompted; implements or declines (with a reply) every CodeRabbit comment; resolves every thread; and arms auto-merge only after the review is clean, so GitHub squash-merges once `test` passes and deletes the branch.
-- [ ] After that merge, the agent finds the Railway deployment of the merge SHA at `SUCCESS` and reports every decision 14 URL check passing. (The deploy steps already worked on PR #6: deployment `547aa921`, all six checks passed, `Deploy verified:` comment. The box stays open because #6 merged without a clean re-review, so it wasn't "that merge".)
+- [x] On a real PR, an agent: opens it unprompted; implements or declines (with a reply) every CodeRabbit comment; resolves every thread; and arms auto-merge only after the review is clean, so GitHub squash-merges once `test` passes and deletes the branch. (proved by #11: opened unprompted, the one CodeRabbit comment declined with a reply, no open threads, armed after the review, squash-merged with the branch deleted)
+- [x] After that merge, the agent finds the Railway deployment of the merge SHA at `SUCCESS` and reports every decision 14 URL check passing. (The deploy steps already worked on PR #6: deployment `547aa921`, all six checks passed, `Deploy verified:` comment. The box stays open because #6 merged without a clean re-review, so it wasn't "that merge".) (proved by #11: deployment `1f0b44f0` `SUCCESS`, all decision 14 checks passed, `Deploy verified:` comment)
 - [ ] A PR that changes the `test` job in `ci.yml` (or anything else in decision 6) is left open, unarmed, with a comment explaining why and the `needs-owner` label.
-- [ ] A rate-limited PR gets one `@coderabbitai review` request and, after 30 minutes without a review, merges with a note saying so.
-- [ ] A PR that changes a view has screenshots on the PR from the `pr-screenshots` branch before it merges.
+- [ ] A rate-limited PR gets one `@coderabbitai review` request and, after 30 minutes without a review, merges with a note saying so. (Partly seen on #11: rate-limited, one `@coderabbitai review` request, but the review arrived 5 minutes later, so the 30-minute merge-without-review path is still unproven.)
+- [x] A PR that changes a view has screenshots on the PR from the `pr-screenshots` branch before it merges. (proved by #10: light and dark screenshots at 390px and 1280px from `pr-screenshots/pr-10/`, posted before merge)
 
 ## Checks
 

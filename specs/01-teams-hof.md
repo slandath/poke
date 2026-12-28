@@ -25,11 +25,11 @@ Out of scope: nicknames, battle stats beyond PokeAPI passthrough, version-legali
 
 ## Acceptance
 
-- [ ] Fresh user on `scarlet` sees an empty team; adding ≤6 works; switching to `red` shows a separate empty team.
-- [ ] Enshrine with 0 mons fails with a user message; with 1–6 the memorial appears in the Hall of Fame newest-first and the active team resets to empty.
-- [ ] Memorials have no add/remove controls; deleting a memorial leaves the active team intact.
-- [ ] Missing/invalid version fails with a user message, not a 500.
-- [ ] Guests redirect to login; users only ever see their own teams (foreign id reads as not-found).
+- [x] Fresh user on `scarlet` sees an empty team; adding ≤6 works; switching to `red` shows a separate empty team. (tests: `TestEmptyTeamShowsEmptyMessage`, `TestPeopleCanAddPokemonToTheirTeam`, `TestSeventhPokemonIsRejected`, `TestTeamsAreScopedByVersion`; verified 2026-12-28, PR #13)
+- [x] Enshrine with 0 mons fails with a user message; with 1–6 the memorial appears in the Hall of Fame newest-first and the active team resets to empty. (tests: `TestEnshriningAnEmptyTeamFails`, `TestEnshriningMovesTeamToHallOfFame`, `TestHallOfFameListsNewestFirst`; verified 2026-12-28, PR #13)
+- [x] Memorials have no add/remove controls; deleting a memorial leaves the active team intact. (tests: `TestMemorialsHaveNoAddOrRemoveControls`, `TestDeletingAMemorialKeepsTheActiveTeam`; verified 2026-12-28, PR #13)
+- [x] Missing/invalid version fails with a user message, not a 500. (tests: `TestInvalidSubmissionsShowAMessage` (missing), `TestInvalidVersionRedirectsWithMessage` (invalid); verified 2026-12-28, PR #13)
+- [x] Guests redirect to login; users only ever see their own teams (foreign id reads as not-found). (tests: `TestGuestsAreRedirectedToLoginOnTeams`, `TestUsersOnlySeeTheirOwnMemorials`, `TestUsersCannotDeleteEachOthersMemorials`; teams are only looked up by the signed-in user and version, never by id; verified 2026-12-28, PR #13)
 
 ## Go test checks (`go test ./...`)
 
