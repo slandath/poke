@@ -66,6 +66,9 @@
                         </nav>
                         {{with user}}
                         <p class="text-body-secondary small mt-3 mb-2">Signed in as {{.Name}}</p>
+                        {{range shared "connect"}}
+                        <a class="btn btn-outline-secondary w-100 mb-2" href="/auth/{{.Provider}}/redirect"><i class="bi bi-{{.Provider}} me-2" aria-hidden="true"></i>Connect {{.Label}}</a>
+                        {{end}}
                         <form method="POST" action="/logout">
                             {{csrfField}}
                             <button class="btn btn-secondary w-100" type="submit" aria-label="Log out" data-bs-toggle="tooltip" data-bs-title="Log out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>

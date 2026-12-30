@@ -21,9 +21,12 @@ import (
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
-		route.Get("/auth/{provider}/redirect", sociallogin.Redirect)
-		route.Get("/auth/{provider}/callback", sociallogin.Callback)
 	})
+
+	// OAuth stays public. Signed out, it signs in; signed in, it connects
+	// another provider to the account (spec 04, amendment 2026-12-30).
+	route.Get("/auth/{provider}/redirect", sociallogin.Redirect)
+	route.Get("/auth/{provider}/callback", sociallogin.Callback)
 
 	// Every page except login, OAuth and /up requires sign-in (spec 04).
 	// A new public page is a stop-list change: it needs owner approval.
