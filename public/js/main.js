@@ -1,29 +1,51 @@
 
-/* Initialize Bootstrap tooltips on icon-only controls and anything marked for a tooltip. */
+/*
+ * Initialize Bootstrap tooltips on icon-only controls and anything marked for a tooltip.
+ * The theme toggle's tooltip sits on its dropdown wrapper (Bootstrap allows one component
+ * per element) and reads the button's aria-label, which the color-mode script below keeps
+ * current ("Toggle theme (dark)"), so the tooltip always matches the accessible name.
+ */
 const initTooltips = () => {
+    const themeToggle = document.querySelector('.theme-toggle');
+    if (themeToggle) {
+        const themeLabel = () => themeToggle.querySelector('#bd-theme').getAttribute('aria-label');
+        const themeTooltip = bootstrap.Tooltip.getOrCreateInstance(themeToggle, {
+            title: themeLabel,
+            customClass: 'theme-tooltip',
+        });
+        // A tooltip still showing when the mode changes keeps its old text, so
+        // refresh it once the menu closes (Tooltip's documented setContent).
+        themeToggle.addEventListener('hidden.bs.dropdown', () => {
+            themeTooltip.setContent({ '.tooltip-inner': themeLabel() });
+        });
+    }
+
     document.querySelectorAll('[data-bs-toggle="tooltip"], [data-bs-title]').forEach((element) => {
         bootstrap.Tooltip.getOrCreateInstance(element);
     });
 };
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTooltips);
-} else {
-    initTooltips();
-}
-
 /*
- * Bootstrap allows one component instance per element, so the theme tooltip sits
- * on the dropdown's wrapper. Keep it out of the way while the menu is open.
+ * A dialog marked data-show-on-load opens with the page (Bootstrap's Modal API), for
+ * example the Enshrine form after a validation error, and focuses the invalid field.
  */
-document.addEventListener('show.bs.dropdown', (event) => {
-    const tooltip = bootstrap.Tooltip.getInstance(event.target.closest('.theme-toggle'));
-    tooltip?.hide();
-    tooltip?.disable();
-});
-document.addEventListener('hidden.bs.dropdown', (event) => {
-    bootstrap.Tooltip.getInstance(event.target.closest('.theme-toggle'))?.enable();
-});
+const showDialogsOnLoad = () => {
+    document.querySelectorAll('.modal[data-show-on-load]').forEach((dialog) => {
+        dialog.addEventListener('shown.bs.modal', () => dialog.querySelector('.is-invalid')?.focus(), { once: true });
+        bootstrap.Modal.getOrCreateInstance(dialog).show();
+    });
+};
+
+const onReady = () => {
+    initTooltips();
+    showDialogsOnLoad();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+} else {
+    onReady();
+}
 
 /*
  * Color mode toggler from Bootstrap's docs (https://getbootstrap.com/docs/5.3/customize/color-modes/),

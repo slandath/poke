@@ -1,6 +1,9 @@
 package feature_test
 
 import (
+	"fmt"
+	"net/url"
+	"strings"
 	"testing"
 
 	"go.laravel.com/httpclienttest"
@@ -29,7 +32,7 @@ func TestThemeToggleSitsNextToTheBrandOnTheLeft(t *testing.T) {
 	res := client.Get("/login").AssertOK()
 	res.AssertSeeInOrder(
 		`<a class="navbar-brand fw-semibold" href="/">Poke</a>`,
-		`<div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme">`,
+		`<div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme (auto)">`,
 		`id="bd-theme"`,
 		`class="navbar-toggler"`,
 	)
@@ -40,7 +43,7 @@ func TestIconOnlyControlsHaveAccessibleNamesAndTooltips(t *testing.T) {
 
 	res := client.Get("/login").AssertOK()
 	res.AssertSee(`id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (auto)"`)
-	res.AssertSee(`<div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme">`)
+	res.AssertSee(`<div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme (auto)">`)
 	res.AssertSee(`type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Toggle navigation menu" data-bs-title="Toggle navigation menu"`)
 	res.AssertSee(`type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu" data-bs-title="Close navigation menu"`)
 }
@@ -147,6 +150,7 @@ func TestTeamActionButtonsAreIconOnly(t *testing.T) {
 	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
 	res.AssertSee(iconButton("btn btn-primary w-100", "Add", "bi-plus-lg"))
 	res.AssertSee(iconButton("btn btn-sm btn-danger", "Remove", "bi-trash"))
+	res.AssertSee(`<button type="button" class="btn btn-primary" aria-label="Enshrine team" data-bs-toggle="modal" data-bs-target="#enshrine-dialog" data-bs-title="Enshrine team"><i class="bi bi-trophy" aria-hidden="true"></i></button>`)
 	res.AssertSee(iconButton("btn btn-primary", "Enshrine team", "bi-trophy"))
 	res.AssertDontSee(`></i>Add</button>`)
 	res.AssertDontSee(`></i>Remove</button>`)
@@ -169,7 +173,8 @@ func TestDeleteMemorialButtonIsIconOnly(t *testing.T) {
 	enshrine(t, client, team.ID)
 
 	res := client.ActingAs(user).Get("/hall-of-fame").AssertOK()
-	res.AssertSee(iconButton("btn btn-sm btn-danger", "Delete memorial", "bi-trash"))
+	res.AssertSee(fmt.Sprintf(`<button type="button" class="btn btn-sm btn-danger" aria-label="Delete memorial" data-bs-toggle="modal" data-bs-target="#delete-memorial-%d" data-bs-title="Delete memorial"><i class="bi bi-trash" aria-hidden="true"></i></button>`, team.ID))
+	res.AssertSee(iconButton("btn btn-danger", "Delete memorial", "bi-trash"))
 	res.AssertDontSee(`></i>Delete memorial</button>`)
 }
 
@@ -179,4 +184,133 @@ func TestLoginButtonsKeepTheirText(t *testing.T) {
 	res := client.Get("/login").AssertOK()
 	res.AssertSee("Continue with GitHub")
 	res.AssertSee("Continue with Discord")
+}
+
+// The theme menu opens under the toggle, which sits on the left, so it must
+// not be end-aligned: at 390px an end-aligned menu ran off the left edge.
+func TestThemeMenuOpensFromTheToggleOnTheLeft(t *testing.T) {
+	client := tests.New(t)
+
+	res := client.Get("/login").AssertOK()
+	res.AssertSee(`<ul class="dropdown-menu" aria-labelledby="bd-theme-text">`)
+	res.AssertDontSee(`dropdown-menu-end`)
+}
+
+func TestDrawerHasNoNestedNavLandmark(t *testing.T) {
+	client := signedInClient(t)
+
+	client.Get("/teams").AssertOK().AssertDontSee(`aria-label="Site"`)
+}
+
+func TestPagesHaveTheirOwnTitles(t *testing.T) {
+	client := tests.New(t)
+	client.Get("/login").AssertOK().AssertSee("<title>Log in · Poke</title>")
+
+	user := createUser(t, client, nil)
+	signedIn := client.ActingAs(user)
+	signedIn.Get("/teams?version=firered").AssertOK().AssertSee("<title>FireRed team · Poke</title>")
+	signedIn.Get("/hall-of-fame").AssertOK().AssertSee("<title>Hall of Fame · Poke</title>")
+	signedIn.Get("/lookup").AssertOK().AssertSee("<title>Pokémon lookup · Poke</title>")
+	signedIn.Get("/guides").AssertOK().AssertSee("<title>Game guides · Poke</title>")
+	signedIn.Get("/guides/firered/walkthrough/first-badge").AssertOK().AssertSee("<title>1. Beginnings of Your Journey and the First Badge · Pokemon FireRed &amp; LeafGreen · Poke</title>")
+}
+
+// Game selects submit with a button, not inline JavaScript (spec 05, decisions 9 and 11).
+func TestGameSelectsHaveNoInlineScript(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	signedIn := client.ActingAs(user)
+
+	teams := signedIn.Get("/teams").AssertOK()
+	teams.AssertDontSee("onchange")
+	teams.AssertSee(iconButton("btn btn-outline-primary", "Switch game", "bi-arrow-repeat"))
+
+	hof := signedIn.Get("/hall-of-fame").AssertOK()
+	hof.AssertDontSee("onchange")
+	hof.AssertSee(iconButton("btn btn-outline-primary", "Filter", "bi-funnel"))
+
+	signedIn.Get("/lookup").AssertOK().AssertDontSee("onchange")
+}
+
+func TestDeletingAMemorialConfirmsInAModal(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	team := seedTeam(t, client, user, "scarlet", "Pikachu")
+	enshrine(t, client, team.ID)
+
+	res := client.ActingAs(user).Get("/hall-of-fame").AssertOK()
+	res.AssertDontSee("confirm(")
+	res.AssertDontSee("onsubmit")
+	res.AssertSeeInOrder(
+		fmt.Sprintf(`<div class="modal fade" id="delete-memorial-%d" data-bs-backdrop="static"`, team.ID),
+		fmt.Sprintf(`<form method="POST" action="/hall-of-fame/%d" class="modal-content">`, team.ID),
+		"Delete this memorial?",
+		iconButton("btn btn-danger", "Delete memorial", "bi-trash"),
+	)
+}
+
+func TestEnshriningConfirmsInAModal(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	seedTeam(t, client, user, "scarlet", "Pikachu")
+	fakePikachu(t, client, "pikachu")
+
+	client.ActingAs(user).Get("/teams?version=scarlet").AssertOK().AssertSeeInOrder(
+		`<div class="modal fade" id="enshrine-dialog"`,
+		`<form method="POST" action="/teams/enshrine" class="modal-content">`,
+		`name="title"`,
+		`name="notes"`,
+		iconButton("btn btn-primary", "Enshrine team", "bi-trophy"),
+	)
+}
+
+func TestMatchupsUseABootstrapCollapse(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	seedTeam(t, client, user, "scarlet", "Pikachu")
+	fakePikachu(t, client, "pikachu")
+
+	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
+	res.AssertDontSee("<details")
+	res.AssertSee(`data-bs-toggle="collapse" data-bs-target="#matchups-0" aria-expanded="false" aria-controls="matchups-0">Match-ups`)
+	res.AssertSee(`<div class="collapse" id="matchups-0">`)
+	res.AssertSee(`<img src="https://example.com/pikachu.png" alt="">`)
+}
+
+func TestEmptyStatesRenderAsStatusAlerts(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	signedIn := client.ActingAs(user)
+
+	signedIn.Get("/teams?version=scarlet").AssertOK().
+		AssertSee(`<div class="alert alert-secondary" role="status">Your Scarlet team is empty.`)
+	signedIn.Get("/hall-of-fame").AssertOK().
+		AssertSee(`<div class="alert alert-secondary" role="status">No enshrined teams yet.`)
+}
+
+func TestFieldErrorsShowOnTheField(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).WithHeader("Referer", "/teams").Post("/teams", url.Values{"version": {"scarlet"}}).
+		AssertSee(`class="form-control is-invalid"`).
+		AssertSee(`aria-invalid="true" aria-describedby="pokemon-feedback"`).
+		AssertSee(`<div id="pokemon-feedback" class="invalid-feedback">`)
+}
+
+// A rejected Enshrine form reopens its dialog so the field error and the
+// typed notes are visible; an ordinary page load keeps it closed.
+func TestEnshrineDialogReopensAfterAFieldError(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	seedTeam(t, client, user, "scarlet", "Pikachu")
+	fakePikachu(t, client, "pikachu")
+	signedIn := client.ActingAs(user)
+
+	signedIn.Get("/teams?version=scarlet").AssertOK().AssertDontSee("data-show-on-load")
+
+	signedIn.WithHeader("Referer", "/teams?version=scarlet").
+		Post("/teams/enshrine", url.Values{"version": {"scarlet"}, "notes": {strings.Repeat("a", 2001)}}).
+		AssertSee(`aria-labelledby="enshrine-dialog-title" aria-hidden="true" data-show-on-load>`).
+		AssertSee(`aria-describedby="notes-feedback"`)
 }

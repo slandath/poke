@@ -1,8 +1,10 @@
 {{template "layout" .}}
 
+{{define "title"}}{{with .Pokemon}}{{.Name}} · {{end}}Pokémon lookup · Poke{{end}}
+
 {{define "content"}}
 <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
-    <h1 class="h2 mb-0">Pokemon lookup</h1>
+    <h1 class="h2 mb-0">Pokémon lookup</h1>
     <span class="text-body-secondary">{{gameVersion .Version}}</span>
 </div>
 
@@ -10,14 +12,14 @@
     <div class="row g-3 align-items-end">
         <div class="col-12 col-sm-4 col-lg-3">
             <label for="version" class="form-label">Game</label>
-            <select id="version" name="version" class="form-select" onchange="this.form.submit()">
+            <select id="version" name="version" class="form-select">
                 {{range .Versions}}
                 <option value="{{.}}"{{if eq . $.Version}} selected{{end}}>{{gameVersion .}}</option>
                 {{end}}
             </select>
         </div>
         <div class="col-12 col-sm-8 col-lg-6">
-            <label for="name" class="form-label">Pokemon</label>
+            <label for="name" class="form-label">Pokémon</label>
             <input id="name" name="name" type="text" class="form-control" value="{{.Name}}" required maxlength="100">
         </div>
         <div class="col-12 col-lg-3">
@@ -36,7 +38,7 @@
         <div class="d-flex flex-column flex-sm-row align-items-center align-items-sm-start gap-3 gap-sm-4">
             {{if .Sprites}}
             <div class="pokemon-sprite rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-2">
-                <img src="{{.Sprites}}" alt="{{.Name}}">
+                <img src="{{.Sprites}}" alt="">
             </div>
             {{end}}
             <div class="flex-grow-1 text-center text-sm-start">
@@ -115,7 +117,7 @@
 {{else if .NoTeamMessage}}
 <section class="mb-4">
     <h2 class="h3">Team recommendations</h2>
-    <p class="text-body-secondary mb-0">{{.NoTeamMessage}}</p>
+    <div class="alert alert-secondary mb-0" role="status">{{.NoTeamMessage}}</div>
 </section>
 {{else if .RecommendationError}}
 <section class="mb-4">
