@@ -12,7 +12,9 @@
 
 <div class="row g-4 align-items-start">
     <nav class="guide-sidebar col-12 col-lg-3 order-2 order-lg-1 overflow-y-auto small" aria-label="Guide sections">
-        <a href="/guides/{{.GuideSlug}}"{{if .Home}} aria-current="page"{{end}} class="nav-link px-0 py-1{{if .Home}} fw-bold{{end}}">Guide home</a>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/guides/{{.GuideSlug}}"{{if .Home}} aria-current="page"{{end}} class="nav-link px-0 py-1{{if .Home}} fw-bold{{end}}">Guide home</a></li>
+        </ul>
         {{range .Sidebar}}
         <section class="mt-3">
             <h2 class="small fw-bold text-uppercase text-body-secondary mb-1">{{.Title}}</h2>
