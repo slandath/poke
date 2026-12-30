@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/auth/social"
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 
 	"app/database/factories"
 	"app/models"
@@ -254,4 +255,95 @@ func TestDiscordStaysLinkedWhenItsEmailChanges(t *testing.T) {
 
 	client.AssertDatabaseCount("users", 1)
 	client.AssertDatabaseCount("social_accounts", 2)
+}
+
+// signUpWithGitHub signs the client up as Ash with GitHub.
+func signUpWithGitHub(t testing.TB, client *laraveltest.Client) {
+	t.Helper()
+	client.FakeSocial(social.GitHub, githubProfile()).
+		Get("/auth/github/callback").AssertRedirect("/teams")
+}
+
+func TestSignedInUserConnectsDiscordWithADifferentEmail(t *testing.T) {
+	client := tests.New(t)
+	signUpWithGitHub(t, client)
+
+	// Discord reports a different email than GitHub, so it can't link by email.
+	discord := client.FakeSocial("discord", discordProfile())
+	discord.Get("/auth/discord/redirect").AssertRedirect("https://social.fake/discord/authorize")
+	discord.Get("/auth/discord/callback").AssertRedirect("/teams").
+		AssertSee("Discord connected. You can now sign in with Discord.")
+
+	client.Post("/logout", nil).AssertRedirect("/login")
+	discord.Get("/auth/discord/callback").AssertRedirect("/teams").AssertSee("Ash Ketchum")
+
+	client.AssertDatabaseCount("users", 1)
+	client.AssertDatabaseCount("social_accounts", 2)
+}
+
+func TestConnectingAProviderLinkedToAnotherUserIsRefused(t *testing.T) {
+	client := tests.New(t)
+	misty := createUser(t, client, func(user *models.User) { user.Email = "misty@example.com" })
+	mistysDiscord := models.SocialAccount{UserID: misty.ID, Provider: "discord", ProviderID: "discord-456"}
+	if err := model.Create(client.Context(), &mistysDiscord); err != nil {
+		t.Fatal(err)
+	}
+	signUpWithGitHub(t, client)
+
+	discord := client.FakeSocial("discord", discordProfile())
+	discord.Get("/auth/discord/redirect")
+	discord.Get("/auth/discord/callback").AssertRedirect("/teams").
+		AssertSee("That Discord account is already linked to another account.")
+
+	client.AssertDatabaseCount("social_accounts", 2)
+	client.AssertDatabaseHas("social_accounts", db.Values{"provider": "discord", "provider_id": "discord-456", "user_id": misty.ID})
+}
+
+func TestConnectingAnAlreadyConnectedProviderSaysSo(t *testing.T) {
+	client := tests.New(t)
+	signUpWithGitHub(t, client)
+
+	github := client.FakeSocial(social.GitHub, githubProfile())
+	github.Get("/auth/github/redirect")
+	github.Get("/auth/github/callback").AssertRedirect("/teams").
+		AssertSee("Your GitHub account is already connected.")
+
+	client.AssertDatabaseCount("social_accounts", 1)
+}
+
+func TestSignedInCallbackWithoutAConnectFlowLinksNothing(t *testing.T) {
+	client := tests.New(t)
+
+	// A Discord sign-in started while signed out, then a GitHub sign-in in
+	// another tab, then the Discord callback: nothing is linked.
+	discord := client.FakeSocial("discord", discordProfile())
+	discord.Get("/auth/discord/redirect").AssertRedirect("https://social.fake/discord/authorize")
+	signUpWithGitHub(t, client)
+	discord.Get("/auth/discord/callback").AssertRedirect("/teams").
+		AssertSee("That sign-in wasn't started from this account, so nothing was connected.")
+
+	client.AssertDatabaseCount("users", 1)
+	client.AssertDatabaseMissing("social_accounts", db.Values{"provider": "discord"})
+}
+
+func TestCancelledConnectReturnsToTeams(t *testing.T) {
+	client := tests.New(t)
+	signUpWithGitHub(t, client)
+
+	client.FakeSocialDenied("discord").Get("/auth/discord/callback").AssertRedirect("/teams").
+		AssertSee("Connecting was cancelled.")
+	client.AssertDatabaseCount("social_accounts", 1)
+}
+
+func TestAccountMenuOffersConnectOnlyForUnlinkedProviders(t *testing.T) {
+	client := tests.New(t)
+	signUpWithGitHub(t, client)
+
+	res := client.Get("/teams").AssertOK()
+	res.AssertSeeHTML(`href="/auth/discord/redirect"><i class="bi bi-discord me-2" aria-hidden="true"></i>Connect Discord</a>`)
+	res.AssertDontSee("Connect GitHub")
+
+	discord := client.FakeSocial("discord", discordProfile())
+	discord.Get("/auth/discord/redirect")
+	discord.Get("/auth/discord/callback").AssertRedirect("/teams").AssertDontSee("Connect Discord")
 }

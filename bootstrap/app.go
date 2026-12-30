@@ -37,6 +37,7 @@ func Options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(web.MiddlewareFunc(middleware.ShareNav))
+			m.Web.Append(web.MiddlewareFunc(middleware.ShareConnect))
 		},
 		Views: resources.Views,
 		ViewFuncs: func(context.Context) template.FuncMap {

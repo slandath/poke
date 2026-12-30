@@ -251,7 +251,9 @@ func TestGuideInternalLinksResolve(t *testing.T) {
 			if path == "" {
 				path = pageURL
 			}
-			if !strings.HasPrefix(path, "/") {
+			// The account menu's Connect links start OAuth at the provider,
+			// off the site; the auth tests cover them.
+			if !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "/auth/") {
 				continue
 			}
 			hrefs[path+"#"+u.Fragment] = raw
