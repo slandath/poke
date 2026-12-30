@@ -211,6 +211,7 @@ func TestPagesHaveTheirOwnTitles(t *testing.T) {
 	signedIn.Get("/hall-of-fame").AssertOK().AssertSee("<title>Hall of Fame · Poke</title>")
 	signedIn.Get("/lookup").AssertOK().AssertSee("<title>Pokémon lookup · Poke</title>")
 	signedIn.Get("/guides").AssertOK().AssertSee("<title>Game guides · Poke</title>")
+	signedIn.Get("/guides/firered/walkthrough/first-badge").AssertOK().AssertSee("<title>1. Beginnings of Your Journey and the First Badge · Pokemon FireRed &amp; LeafGreen · Poke</title>")
 }
 
 // Game selects submit with a button, not inline JavaScript (spec 05, decisions 9 and 11).

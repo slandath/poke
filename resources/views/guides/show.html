@@ -1,6 +1,6 @@
 {{template "layout" .}}
 
-{{define "title"}}{{.GuideTitle}} · Poke{{end}}
+{{define "title"}}{{range .Sidebar}}{{range .Pages}}{{if .Current}}{{.Label}} · {{end}}{{end}}{{end}}{{.GuideTitle}} · Poke{{end}}
 
 {{define "content"}}
 <nav class="guide-switcher nav nav-pills flex-wrap gap-1 align-items-center mb-3" aria-label="Guide switcher">
