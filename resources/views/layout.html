@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Poke</title>
+        <title>{{block "title" .}}Poke{{end}}</title>
         <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
         <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
         <link rel="stylesheet" href="/css/app.css">
@@ -14,12 +14,12 @@
         <nav class="navbar bg-body-tertiary" aria-label="Main">
             <div class="container">
                 <a class="navbar-brand fw-semibold" href="/">Poke</a>
-                <div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme">
+                <div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme (auto)">
                     <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (auto)">
                         <i class="bi bi-circle-half theme-icon-active fs-5" aria-hidden="true"></i>
                         <span class="visually-hidden" id="bd-theme-text">Toggle theme</span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme-text">
+                    <ul class="dropdown-menu" aria-labelledby="bd-theme-text">
                         <li>
                             <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
                                 <i class="bi bi-sun-fill me-2" data-icon="bi-sun-fill" aria-hidden="true"></i>
@@ -52,18 +52,16 @@
                         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu" data-bs-title="Close navigation menu"></button>
                     </div>
                     <div class="offcanvas-body">
-                        <nav aria-label="Site">
-                            <ul class="navbar-nav">
-                                {{with user}}
-                                <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "teams"}} active{{end}}" href="/teams"{{if eq (shared "nav") "teams"}} aria-current="page"{{end}}>Teams</a></li>
-                                <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "lookup"}} active{{end}}" href="/lookup"{{if eq (shared "nav") "lookup"}} aria-current="page"{{end}}>Lookup</a></li>
-                                <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "guides"}} active{{end}}" href="/guides"{{if eq (shared "nav") "guides"}} aria-current="page"{{end}}>Guides</a></li>
-                                <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "hall-of-fame"}} active{{end}}" href="/hall-of-fame"{{if eq (shared "nav") "hall-of-fame"}} aria-current="page"{{end}}>Hall of Fame</a></li>
-                                {{else}}
-                                <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "login"}} active{{end}}" href="/login"{{if eq (shared "nav") "login"}} aria-current="page"{{end}}>Log in</a></li>
-                                {{end}}
-                            </ul>
-                        </nav>
+                        <ul class="navbar-nav">
+                            {{with user}}
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "teams"}} active{{end}}" href="/teams"{{if eq (shared "nav") "teams"}} aria-current="page"{{end}}>Teams</a></li>
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "lookup"}} active{{end}}" href="/lookup"{{if eq (shared "nav") "lookup"}} aria-current="page"{{end}}>Lookup</a></li>
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "guides"}} active{{end}}" href="/guides"{{if eq (shared "nav") "guides"}} aria-current="page"{{end}}>Guides</a></li>
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "hall-of-fame"}} active{{end}}" href="/hall-of-fame"{{if eq (shared "nav") "hall-of-fame"}} aria-current="page"{{end}}>Hall of Fame</a></li>
+                            {{else}}
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "login"}} active{{end}}" href="/login"{{if eq (shared "nav") "login"}} aria-current="page"{{end}}>Log in</a></li>
+                            {{end}}
+                        </ul>
                         {{with user}}
                         <p class="text-body-secondary small mt-3 mb-2">Signed in as {{.Name}}</p>
                         {{range shared "connect"}}

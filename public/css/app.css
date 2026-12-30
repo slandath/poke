@@ -4,11 +4,16 @@
     display: block !important;
 }
 
+/* Keep the theme toggle's tooltip from covering its open menu. */
+body:has(.theme-toggle .dropdown-menu.show) .tooltip {
+    display: none;
+}
+
 /* Pokemon type badges: Bootstrap .badge with a per-type color pair. */
 .badge[class*='type-'] {
     background-color: var(--type-bg, var(--bs-secondary));
-    color: var(--type-fg, #ffffff);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--type-fg, var(--bs-white));
+    border: 1px solid rgba(var(--bs-white-rgb), 0.22);
 }
 
 .type-normal {
@@ -85,77 +90,21 @@
     --type-bg: #a21caf;
 }
 
-/* Guide layout: sidebar + prose column, all colors from Bootstrap variables. */
-.guide-layout {
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-}
-
+/* Guide prose: rendered Markdown can't carry Bootstrap classes, so it is styled here,
+   with every color from Bootstrap variables. The page layout and sidebar use Bootstrap's
+   grid and nav components (guides/show.html). */
 .guide-content {
-    order: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.guide-sidebar {
-    order: 2;
-    min-width: 0;
-    font-size: 0.9rem;
-}
-
-.guide-sidebar section {
-    margin-top: 1rem;
-}
-
-.guide-sidebar h2 {
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin: 0 0 0.25rem;
-    color: var(--bs-secondary-color);
-}
-
-.guide-sidebar ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.guide-sidebar li {
-    margin: 0.2rem 0;
-}
-
-.guide-sidebar a {
-    text-decoration: none;
-}
-
-.guide-sidebar a:hover,
-.guide-sidebar a[aria-current='page'] {
-    text-decoration: underline;
-}
-
-.guide-sidebar a[aria-current='page'] {
-    font-weight: 700;
-}
-
-@media (min-width: 900px) {
-    .guide-layout {
-        grid-template-columns: 16rem minmax(0, 1fr);
-    }
-
+/* Sticky on desktop. Not .sticky-lg-top: its z-index (1020) would cover the navbar's
+   theme menu (dropdowns are 1000) where the two overlap. */
+@media (min-width: 992px) {
     .guide-sidebar {
-        order: 1;
         position: sticky;
         top: 1rem;
         max-height: calc(100vh - 2rem);
-        overflow-y: auto;
-    }
-
-    .guide-content {
-        order: 2;
     }
 }
 
@@ -282,7 +231,7 @@
 }
 
 .guide-content code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-family: var(--bs-font-monospace);
     font-size: 0.9em;
     padding: 0.1rem 0.3rem;
     border-radius: 0.25rem;
@@ -300,7 +249,7 @@
     border-radius: 0.375rem;
     background: var(--bs-tertiary-bg);
     color: var(--bs-body-color);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    font-family: var(--bs-font-monospace);
     font-size: 0.75rem;
     line-height: 1.35;
     -webkit-overflow-scrolling: touch;
@@ -343,21 +292,21 @@
     font-weight: 700;
 }
 
-/* Sprite tile on lookup and roster cards. */
+/* Sprite tile on lookup and roster cards: the sprite is ~128px (lookup) or ~72px (roster);
+   the tile adds its padding and border around it (spec 05, decision 7). */
 .pokemon-sprite {
     flex: 0 0 auto;
-    width: 7.5rem;
-    height: 7.5rem;
 }
 
 .pokemon-sprite img {
-    width: 100%;
-    height: 100%;
+    display: block;
+    width: 8rem;
+    height: 8rem;
     object-fit: contain;
     image-rendering: pixelated;
 }
 
-.pokemon-sprite-sm {
+.pokemon-sprite-sm img {
     width: 4.5rem;
     height: 4.5rem;
 }
@@ -366,6 +315,18 @@
     min-width: 0;
 }
 
-summary {
-    cursor: pointer;
+/* Roster "Match-ups" collapse toggle: the chevron follows Bootstrap's aria-expanded. */
+.matchups-toggle .bi {
+    display: inline-block;
+    transition: transform 0.2s ease-in-out;
+}
+
+.matchups-toggle[aria-expanded='true'] .bi {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .matchups-toggle .bi {
+        transition: none;
+    }
 }

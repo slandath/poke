@@ -1,5 +1,7 @@
 {{template "layout" .}}
 
+{{define "title"}}Hall of Fame · Poke{{end}}
+
 {{define "content"}}
 <h1 class="h2 mb-3">Hall of Fame</h1>
 
@@ -7,12 +9,15 @@
     <div class="row g-2 align-items-end">
         <div class="col-auto">
             <label for="version" class="form-label">Game</label>
-            <select id="version" name="version" class="form-select" onchange="this.form.submit()">
+            <select id="version" name="version" class="form-select">
                 <option value="">All games</option>
                 {{range .Versions}}
                 <option value="{{.}}"{{if eq . $.Version}} selected{{end}}>{{gameVersion .}}</option>
                 {{end}}
             </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary" aria-label="Filter" data-bs-toggle="tooltip" data-bs-title="Filter"><i class="bi bi-funnel" aria-hidden="true"></i></button>
         </div>
     </div>
 </form>
@@ -30,17 +35,35 @@
                 </ul>
             </div>
             <div class="card-footer bg-transparent d-flex justify-content-end">
-                <form method="POST" action="/hall-of-fame/{{.ID}}" onsubmit="return confirm('Delete this memorial?')">
-                    {{csrfField}}
-                    {{methodField "DELETE"}}
-                    <button type="submit" class="btn btn-sm btn-danger" aria-label="Delete memorial" data-bs-toggle="tooltip" data-bs-title="Delete memorial"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                </form>
+                <button type="button" class="btn btn-sm btn-danger" aria-label="Delete memorial" data-bs-toggle="modal" data-bs-target="#delete-memorial-{{.ID}}" data-bs-title="Delete memorial"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </div>
         </article>
     </div>
     {{end}}
 </div>
+
+{{range .Memorials}}
+<div class="modal fade" id="delete-memorial-{{.ID}}" data-bs-backdrop="static" tabindex="-1" aria-labelledby="delete-memorial-{{.ID}}-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="/hall-of-fame/{{.ID}}" class="modal-content">
+            {{csrfField}}
+            {{methodField "DELETE"}}
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="delete-memorial-{{.ID}}-title">Delete this memorial?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel" data-bs-title="Cancel"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0"><strong>{{if .Title}}{{.Title}}{{else}}Untitled{{end}}</strong> ({{gameVersion .Version}}) leaves your Hall of Fame for good. This can't be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cancel" data-bs-title="Cancel"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-danger" aria-label="Delete memorial" data-bs-toggle="tooltip" data-bs-title="Delete memorial"><i class="bi bi-trash" aria-hidden="true"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+{{end}}
 {{else}}
-<p class="text-body-secondary">No enshrined teams yet. Beat a game, then enshrine your team.</p>
+<div class="alert alert-secondary" role="status">No enshrined teams yet. Beat a game, then enshrine your team.</div>
 {{end}}
 {{end}}

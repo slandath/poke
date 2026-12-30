@@ -1,6 +1,18 @@
 
-/* Initialize Bootstrap tooltips on icon-only controls and anything marked for a tooltip. */
+/*
+ * Initialize Bootstrap tooltips on icon-only controls and anything marked for a tooltip.
+ * The theme toggle's tooltip sits on its dropdown wrapper (Bootstrap allows one component
+ * per element) and reads the button's aria-label, which the color-mode script below keeps
+ * current ("Toggle theme (dark)"), so the tooltip always matches the accessible name.
+ */
 const initTooltips = () => {
+    const themeToggle = document.querySelector('.theme-toggle');
+    if (themeToggle) {
+        bootstrap.Tooltip.getOrCreateInstance(themeToggle, {
+            title: () => themeToggle.querySelector('#bd-theme').getAttribute('aria-label'),
+        });
+    }
+
     document.querySelectorAll('[data-bs-toggle="tooltip"], [data-bs-title]').forEach((element) => {
         bootstrap.Tooltip.getOrCreateInstance(element);
     });
@@ -11,19 +23,6 @@ if (document.readyState === 'loading') {
 } else {
     initTooltips();
 }
-
-/*
- * Bootstrap allows one component instance per element, so the theme tooltip sits
- * on the dropdown's wrapper. Keep it out of the way while the menu is open.
- */
-document.addEventListener('show.bs.dropdown', (event) => {
-    const tooltip = bootstrap.Tooltip.getInstance(event.target.closest('.theme-toggle'));
-    tooltip?.hide();
-    tooltip?.disable();
-});
-document.addEventListener('hidden.bs.dropdown', (event) => {
-    bootstrap.Tooltip.getInstance(event.target.closest('.theme-toggle'))?.enable();
-});
 
 /*
  * Color mode toggler from Bootstrap's docs (https://getbootstrap.com/docs/5.3/customize/color-modes/),

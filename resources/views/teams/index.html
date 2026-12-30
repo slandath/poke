@@ -1,5 +1,7 @@
 {{template "layout" .}}
 
+{{define "title"}}{{gameVersion .Version}} team · Poke{{end}}
+
 {{define "content"}}
 <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
     <h1 class="h2 mb-0">Team</h1>
@@ -10,26 +12,34 @@
     <div class="row g-2 align-items-end">
         <div class="col-auto">
             <label for="version" class="form-label">Game</label>
-            <select id="version" name="version" class="form-select" onchange="this.form.submit()">
+            <select id="version" name="version" class="form-select">
                 {{range .Versions}}
                 <option value="{{.}}"{{if eq . $.Version}} selected{{end}}>{{gameVersion .}}</option>
                 {{end}}
             </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary" aria-label="Switch game" data-bs-toggle="tooltip" data-bs-title="Switch game"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
         </div>
     </div>
 </form>
 
 <section class="card mb-4">
     <div class="card-body">
-        <h2 class="h5 card-title">Add a Pokemon</h2>
-        <form method="POST" action="/teams" class="row g-2 align-items-end">
+        <h2 class="h5 card-title">Add a Pokémon</h2>
+        <form method="POST" action="/teams" class="row g-2 align-items-start">
             {{csrfField}}
             <input type="hidden" name="version" value="{{.Version}}">
             <div class="col-12 col-sm">
                 <label for="pokemon" class="form-label">Name</label>
+                {{with (errors).Messages "pokemon"}}
+                <input id="pokemon" name="pokemon" type="text" class="form-control is-invalid" value="{{old "pokemon"}}" required maxlength="100" aria-invalid="true" aria-describedby="pokemon-feedback">
+                <div id="pokemon-feedback" class="invalid-feedback">{{range .}}{{.}} {{end}}</div>
+                {{else}}
                 <input id="pokemon" name="pokemon" type="text" class="form-control" required maxlength="100">
+                {{end}}
             </div>
-            <div class="col-12 col-sm-auto">
+            <div class="col-12 col-sm-auto align-self-sm-end">
                 <button type="submit" class="btn btn-primary w-100" aria-label="Add" data-bs-toggle="tooltip" data-bs-title="Add"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
             </div>
         </form>
@@ -43,13 +53,13 @@
 <h2 class="h4">Roster</h2>
 {{if .Members}}
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
-    {{range .Members}}
+    {{range $i, $member := .Members}}
     <div class="col">
         <article class="card h-100">
             <div class="card-body d-flex gap-3">
                 {{if .Sprites}}
                 <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
-                    <img src="{{.Sprites}}" alt="{{.Name}}">
+                    <img src="{{.Sprites}}" alt="">
                 </div>
                 {{end}}
                 <div class="flex-grow-1 min-w-0">
@@ -62,8 +72,8 @@
                     {{if .Unavailable}}
                     <p class="text-body-secondary small mb-0">Details unavailable.</p>
                     {{else}}
-                    <details>
-                        <summary>Match-ups</summary>
+                    <button class="btn btn-link btn-sm p-0 text-decoration-none matchups-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#matchups-{{$i}}" aria-expanded="false" aria-controls="matchups-{{$i}}">Match-ups <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                    <div class="collapse" id="matchups-{{$i}}">
                         <div class="small mt-2">
                             <p class="mb-1">
                                 <span class="text-body-secondary">Weak:</span>
@@ -78,7 +88,7 @@
                                 {{if .NoDamageFrom}}{{range $type := .NoDamageFrom}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span> {{end}}{{else}}<span class="text-body-secondary">None</span>{{end}}
                             </p>
                         </div>
-                    </details>
+                    </div>
                     {{end}}
                 </div>
             </div>
@@ -98,24 +108,48 @@
     <div class="card-body">
         <h2 class="h5 card-title">Enshrine this team</h2>
         <p class="card-text text-body-secondary">Freeze this roster into your Hall of Fame, then start a fresh team for this game.</p>
-        <form method="POST" action="/teams/enshrine" class="row g-3">
+        <button type="button" class="btn btn-primary" aria-label="Enshrine team" data-bs-toggle="modal" data-bs-target="#enshrine-dialog" data-bs-title="Enshrine team"><i class="bi bi-trophy" aria-hidden="true"></i></button>
+    </div>
+</section>
+
+<div class="modal fade" id="enshrine-dialog" tabindex="-1" aria-labelledby="enshrine-dialog-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="/teams/enshrine" class="modal-content">
             {{csrfField}}
             <input type="hidden" name="version" value="{{.Version}}">
-            <div class="col-12 col-md-4">
-                <label for="title" class="form-label">Title</label>
-                <input id="title" name="title" type="text" class="form-control" maxlength="100">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="enshrine-dialog-title">Enshrine this team?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel" data-bs-title="Cancel"></button>
             </div>
-            <div class="col-12 col-md-8">
-                <label for="notes" class="form-label">Notes</label>
-                <textarea id="notes" name="notes" class="form-control" maxlength="2000" rows="2"></textarea>
+            <div class="modal-body">
+                <p>Your {{gameVersion .Version}} roster moves to your Hall of Fame, and you start a fresh team for this game.</p>
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title</label>
+                    {{with (errors).Messages "title"}}
+                    <input id="title" name="title" type="text" class="form-control is-invalid" value="{{old "title"}}" maxlength="100" aria-invalid="true" aria-describedby="title-feedback">
+                    <div id="title-feedback" class="invalid-feedback">{{range .}}{{.}} {{end}}</div>
+                    {{else}}
+                    <input id="title" name="title" type="text" class="form-control" value="{{old "title"}}" maxlength="100">
+                    {{end}}
+                </div>
+                <div>
+                    <label for="notes" class="form-label">Notes</label>
+                    {{with (errors).Messages "notes"}}
+                    <textarea id="notes" name="notes" class="form-control is-invalid" maxlength="2000" rows="3" aria-invalid="true" aria-describedby="notes-feedback">{{old "notes"}}</textarea>
+                    <div id="notes-feedback" class="invalid-feedback">{{range .}}{{.}} {{end}}</div>
+                    {{else}}
+                    <textarea id="notes" name="notes" class="form-control" maxlength="2000" rows="3">{{old "notes"}}</textarea>
+                    {{end}}
+                </div>
             </div>
-            <div class="col-12">
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Cancel" data-bs-title="Cancel"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                 <button type="submit" class="btn btn-primary" aria-label="Enshrine team" data-bs-toggle="tooltip" data-bs-title="Enshrine team"><i class="bi bi-trophy" aria-hidden="true"></i></button>
             </div>
         </form>
     </div>
-</section>
+</div>
 {{else}}
-<p class="text-body-secondary">Your {{gameVersion .Version}} team is empty. Add your first Pokemon above.</p>
+<div class="alert alert-secondary" role="status">Your {{gameVersion .Version}} team is empty. Add your first Pokémon above.</div>
 {{end}}
 {{end}}
