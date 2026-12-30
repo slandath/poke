@@ -26,7 +26,7 @@ Stock Laravel Go (`go.laravel.com`), server-rendered `resources/views/*.html` + 
 ## Conventions
 
 - Server-rendered by default; client-side reactivity only where a heavily trafficked or heavily interactive page earns it (Inertia deferred).
-- Build UI from Bootstrap components first. Load the `bootstrap-ui` skill before designing a page or changing views, CSS or JS. Bootstrap's own JavaScript (the vendored bundle, its `data-bs-*` attributes, documented initialization) is allowed. Hand-rolled JavaScript for anything Bootstrap provides is not. A feature that needs JavaScript Bootstrap doesn't provide gets flagged for the owner with `needs-owner`, not written silently.
+- Build UI from Bootstrap components first. Load the `bootstrap-ui` skill before designing a page or changing views, CSS or JS. Bootstrap's own JavaScript (the vendored bundle, its `data-bs-*` attributes, documented initialization) is allowed. Other JavaScript is fine where it's needed, but never where CSS (Bootstrap's classes or plain CSS) or a Bootstrap component would do the job.
 - Team storage is name-only + live PokeAPI fetch with cache; matchup math is type-comparison only in v1.
 - Check sibling handlers/models first and match existing patterns; organize by domain, keep handlers lean and resource-oriented.
 - Guides v1 ship as checked-in content (FireRed only); later guides go behind a feature flag.
@@ -73,7 +73,7 @@ Every change follows `specs/07-agent-pr-workflow.md`, whichever spec is active:
 
 Load the relevant skill under `.agents/skills/` when working on these areas. Before any UI work, load `bootstrap-ui`:
 
-- `bootstrap-ui` — Required for UI work: picks the Bootstrap 5.3 component for each interaction, sets the JavaScript rule (Bootstrap's own JS yes, hand-rolled no, gaps flagged `needs-owner`), and runs the pre-handoff component check.
+- `bootstrap-ui` — Required for UI work: picks the Bootstrap 5.3 component for each interaction, sets the JavaScript rule (CSS or a Bootstrap component first; JavaScript only for what they can't do), and runs the pre-handoff component check.
 - `bootstrap-components`, `bootstrap-forms` — Vendored third-party Bootstrap 5.3 reference: component and form patterns with copyable markup (provenance in `.agents/skills/SOURCE.md`; `bootstrap-ui` wins on conflict).
 - `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
 - `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.

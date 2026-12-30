@@ -1,26 +1,22 @@
 ---
 name: bootstrap-ui
-description: Required before designing a page or changing any template, CSS or page JavaScript in this Bootstrap 5.3 app, and before handing off a UI change. Picks the Bootstrap component for each interaction (accordion, collapse, modal, toast, dropdown, tabs, list group, form validation…), allows Bootstrap's own JavaScript, rules out hand-rolled JavaScript for anything Bootstrap provides, and says how to flag a feature that needs JavaScript Bootstrap doesn't have.
+description: Required before designing a page or changing any template, CSS or page JavaScript in this Bootstrap 5.3 app, and before handing off a UI change. Picks the Bootstrap component for each interaction (accordion, collapse, modal, toast, dropdown, tabs, list group, form validation…), allows JavaScript, but never where CSS or a Bootstrap component already does the job.
 ---
 
 # Bootstrap UI: component-first
 
-**Status:** Final (owner request, 2026-12-30)
+**Status:** Final (owner request, 2026-12-30; JavaScript rule revised the same day)
 
-This app's UI is built from Bootstrap 5.3 components. The goal is to use what Bootstrap already provides, and never to hand-roll HTML, CSS or JavaScript that a Bootstrap component already does. Load this skill before designing a page or touching templates, CSS or page JavaScript, and again before handoff for the component check.
+This app's UI is built from Bootstrap 5.3 components, with CSS before JavaScript. Use what Bootstrap already provides, and don't write JavaScript for anything CSS can do. Load this skill before designing a page or touching templates, CSS or page JavaScript, and again before handoff for the component check.
 
 ## The rules
 
 1. **Start from the component catalogue, not from bare HTML.** For every element on the page that shows, hides, groups, navigates, confirms, notifies or loads, pick the matching Bootstrap 5.3 component first (table below). Use plain HTML or custom CSS only when no component fits, and say why in the PR.
-2. **Bootstrap's own JavaScript is allowed and expected.** The official bundle (`bootstrap.bundle.min.js`, which includes Popper) is loaded on every page. Drive components through their documented `data-bs-*` attributes. Some docs call for a few lines of JavaScript: tooltip, popover and toast initialization, or a documented event pattern such as the modal's "Varying modal content" (`show.bs.modal` plus `relatedTarget`). Copying that pattern counts as using Bootstrap, not hand-rolling.
-3. **Never hand-roll JavaScript for something Bootstrap does.** That covers show/hide and open/close state, menus, dialogs and confirmations, tabs, notifications, tooltips, focus trapping, scroll tracking, theme switching, and validation styling.
-4. **If a feature needs JavaScript that Bootstrap doesn't provide, stop and flag it.** Examples: live search against an API, streaming updates, client-side calculations. Don't write it silently. Mark it for the owner: add the `needs-owner` label to the PR (or open a `needs-owner` issue if there's no PR yet), leave auto-merge off, and comment with:
-   - the feature;
-   - why no Bootstrap component covers it;
-   - the smallest script that would.
-
-   The owner decides. Exceptions the owner has already approved are listed under "This project" and need no new flag, but don't grow them without one.
-5. **Specs name components; they don't limit them.** A spec listing the components a page uses today is not an allowlist. Any Bootstrap 5.3 component is available. If a spec explicitly requires a non-Bootstrap stand-in (for example a native `<details>`), raise it with the owner. Don't build the stand-in, and don't quietly override the spec.
+2. **Bootstrap's own JavaScript is allowed and expected.** The official bundle (`bootstrap.bundle.min.js`, which includes Popper) is loaded on every page. Drive components through their documented `data-bs-*` attributes. Some docs call for a few lines of JavaScript: tooltip, popover and toast initialization, or a documented event pattern such as the modal's "Varying modal content" (`show.bs.modal` plus `relatedTarget`). Copy those patterns as they are.
+3. **Never use JavaScript where CSS can do the job.** If Bootstrap's classes and utilities, or plain CSS, can produce the look or behavior, use CSS. See "CSS before JavaScript" below for the usual cases.
+4. **Don't rebuild a Bootstrap component in JavaScript.** That covers show/hide and open/close state, menus, dialogs and confirmations, tabs, notifications, tooltips, focus trapping, scroll tracking, theme switching, and validation styling. Use the component.
+5. **Otherwise, JavaScript is fine.** Some behavior neither CSS nor a Bootstrap component can provide: fetching data, live search, client-side checks across fields, wiring up a Bootstrap component's API. Write it. Keep it small, and keep it next to (or in the file for) the markup it drives. In the PR's component list, say what it does and why CSS or a component couldn't. No owner sign-off is needed.
+6. **Specs name components; they don't limit them.** A spec listing the components a page uses today is not an allowlist. Any Bootstrap 5.3 component is available. If a spec explicitly requires a non-Bootstrap stand-in (for example a native `<details>`), raise it with the owner. Don't build the stand-in, and don't quietly override the spec.
 
 ## Pick the component
 
@@ -50,6 +46,22 @@ This app's UI is built from Bootstrap 5.3 components. The goal is to use what Bo
 
 Native elements aren't banned. A real `<button>`, `<a>`, `<table>` and `<form>` are what Bootstrap's components are built on. What's ruled out is using native or hand-built widgets in place of the Bootstrap component for the same job.
 
+## CSS before JavaScript
+
+| Want | Use CSS | Not JavaScript |
+|---|---|---|
+| Hover, focus, active or disabled styling | `:hover`, `:focus-visible`, `:active`, `:disabled`, Bootstrap's state classes | `mouseenter`/`mouseleave` or `focus` handlers |
+| Show or hide by screen size | Display utilities (`.d-none .d-md-block`), media queries | `resize` listeners |
+| Style from a control's state | `:checked`, `:user-invalid`, `:has()`, `.btn-check` toggles | `change` listeners toggling classes |
+| Style a component's open or closed state | The `[aria-expanded]`, `.collapsed` and `.show` that Bootstrap already sets | Extra class toggling |
+| Transitions, animations, rotating chevrons | `transition`, `@keyframes`, guarded by `prefers-reduced-motion` | JS animation or timers |
+| Sticky headers and columns | `.sticky-top`, `position: sticky` | `scroll` listeners |
+| Truncation, wrapping, aspect ratios | `.text-truncate`, `.text-wrap`, `.ratio` | Measuring elements in JS |
+| Layout, equal heights, centering, spacing | Grid, flex, stacks, `.h-100`, spacing utilities | Computing sizes or positions |
+| Smooth scrolling to an anchor | `scroll-behavior` (Bootstrap's reboot already sets it) | `scrollTo` click handlers |
+| Light and dark colors | `data-bs-theme` with `--bs-*` variables | Setting colors in JS |
+| Any fixed look | A class | `element.style.*` assignments |
+
 ## Version and docs
 
 - This app is on **Bootstrap 5.3** (exact version under "This project"). Always read docs at `https://getbootstrap.com/docs/5.3/…`. The site root and `https://getbootstrap.com/llms.txt` now serve **Bootstrap 6**, which renames classes and changes the JavaScript. Don't use v6 features, and don't use the official `twbs/bootstrap` skills, which target v6 and cover authoring Bootstrap itself.
@@ -65,7 +77,7 @@ Native elements aren't banned. A real `<button>`, `<a>`, `<table>` and `<form>` 
    ```
 
 2. In the PR body, add a **Bootstrap components** section. List each UI element you added or changed and the component it uses, or "plain HTML because …". Every hit from step 1 needs a line.
-3. Any new script that isn't a documented Bootstrap pattern means the PR carries `needs-owner` (rule 4).
+3. For every new script, the list says what it does and why CSS or a Bootstrap component couldn't. A script that only changes how something looks (inline styles, class toggles for hover, visibility or layout) should be CSS instead (rule 3). One that re-creates a component should be that component (rule 4).
 4. Then run the project's visual check (screenshots) as usual.
 
 ## This project (poke)
@@ -73,6 +85,5 @@ Native elements aren't banned. A real `<button>`, `<a>`, `<table>` and `<form>` 
 - **Version and wiring:** Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, vendored under `public/vendor/` and linked with plain tags in `resources/views/layout.html`. There's no npm or Vite step (spec 05 amendment of 2026-12-21, spec 06). The global `bootstrap` object is available. Never swap the vendored files for Bootstrap 6.
 - **Where things go:** templates in `resources/views/**`, CSS in `public/css/app.css`, page JavaScript in `public/js/main.js`. `main.js` holds the tooltip initialization and the Bootstrap docs' color-mode toggler, both documented Bootstrap patterns. Paths for the component check: `resources/views public/css public/js`.
 - **Look:** stock Bootstrap palette with no brand `--bs-*` overrides (spec 05, decision 2). The per-type badge colors (`.type-*`) are the one custom visual asset. Icon-only buttons carry an `aria-label` plus a matching Bootstrap tooltip (spec 05, decisions 9 and 11).
-- **Owner-approved JavaScript exceptions:** none beyond the docs' color-mode toggler.
 - **Known stand-ins to replace when the view is next touched:** the "Match-ups" `<details>` on each roster card in `resources/views/teams/index.html` should become a Collapse (spec 05, decision 7, amended 2026-12-30).
 - **Visual check:** after the component check, check light and dark at ~390px and desktop, with screenshots on the PR (`specs/07-agent-pr-workflow.md`, decision 11).
