@@ -5,7 +5,7 @@
 }
 
 /* Keep the theme toggle's tooltip from covering its open menu. */
-body:has(.theme-toggle .dropdown-menu.show) .tooltip {
+body:has(.theme-toggle .dropdown-menu.show) .theme-tooltip {
     display: none;
 }
 

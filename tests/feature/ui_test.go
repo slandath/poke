@@ -3,6 +3,7 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"strings"
 	"testing"
 
 	"go.laravel.com/httpclienttest"
@@ -295,4 +296,21 @@ func TestFieldErrorsShowOnTheField(t *testing.T) {
 		AssertSee(`class="form-control is-invalid"`).
 		AssertSee(`aria-invalid="true" aria-describedby="pokemon-feedback"`).
 		AssertSee(`<div id="pokemon-feedback" class="invalid-feedback">`)
+}
+
+// A rejected Enshrine form reopens its dialog so the field error and the
+// typed notes are visible; an ordinary page load keeps it closed.
+func TestEnshrineDialogReopensAfterAFieldError(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	seedTeam(t, client, user, "scarlet", "Pikachu")
+	fakePikachu(t, client, "pikachu")
+	signedIn := client.ActingAs(user)
+
+	signedIn.Get("/teams?version=scarlet").AssertOK().AssertDontSee("data-show-on-load")
+
+	signedIn.WithHeader("Referer", "/teams?version=scarlet").
+		Post("/teams/enshrine", url.Values{"version": {"scarlet"}, "notes": {strings.Repeat("a", 2001)}}).
+		AssertSee(`aria-labelledby="enshrine-dialog-title" aria-hidden="true" data-show-on-load>`).
+		AssertSee(`aria-describedby="notes-feedback"`)
 }

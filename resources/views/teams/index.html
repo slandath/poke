@@ -112,7 +112,7 @@
     </div>
 </section>
 
-<div class="modal fade" id="enshrine-dialog" tabindex="-1" aria-labelledby="enshrine-dialog-title" aria-hidden="true">
+<div class="modal fade" id="enshrine-dialog" tabindex="-1" aria-labelledby="enshrine-dialog-title" aria-hidden="true"{{if or ((errors).Messages "title") ((errors).Messages "notes")}} data-show-on-load{{end}}>
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" action="/teams/enshrine" class="modal-content">
             {{csrfField}}

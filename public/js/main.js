@@ -8,8 +8,15 @@
 const initTooltips = () => {
     const themeToggle = document.querySelector('.theme-toggle');
     if (themeToggle) {
-        bootstrap.Tooltip.getOrCreateInstance(themeToggle, {
-            title: () => themeToggle.querySelector('#bd-theme').getAttribute('aria-label'),
+        const themeLabel = () => themeToggle.querySelector('#bd-theme').getAttribute('aria-label');
+        const themeTooltip = bootstrap.Tooltip.getOrCreateInstance(themeToggle, {
+            title: themeLabel,
+            customClass: 'theme-tooltip',
+        });
+        // A tooltip still showing when the mode changes keeps its old text, so
+        // refresh it once the menu closes (Tooltip's documented setContent).
+        themeToggle.addEventListener('hidden.bs.dropdown', () => {
+            themeTooltip.setContent({ '.tooltip-inner': themeLabel() });
         });
     }
 
@@ -18,10 +25,26 @@ const initTooltips = () => {
     });
 };
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTooltips);
-} else {
+/*
+ * A dialog marked data-show-on-load opens with the page (Bootstrap's Modal API), for
+ * example the Enshrine form after a validation error, and focuses the invalid field.
+ */
+const showDialogsOnLoad = () => {
+    document.querySelectorAll('.modal[data-show-on-load]').forEach((dialog) => {
+        dialog.addEventListener('shown.bs.modal', () => dialog.querySelector('.is-invalid')?.focus(), { once: true });
+        bootstrap.Modal.getOrCreateInstance(dialog).show();
+    });
+};
+
+const onReady = () => {
     initTooltips();
+    showDialogsOnLoad();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+} else {
+    onReady();
 }
 
 /*
