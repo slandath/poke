@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/battle"
 	"app/handlers/games"
 	"app/handlers/guides"
 	"app/handlers/halloffame"
@@ -16,6 +17,7 @@ import (
 	"app/handlers/sociallogin"
 	"app/handlers/teamenshrines"
 	"app/handlers/teamevolutions"
+	"app/handlers/teammembers"
 	"app/handlers/teams"
 	"app/handlers/welcome"
 )
@@ -35,6 +37,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	signedIn := route.Middleware(auth.Authenticate{})
 	signedIn.Get("/", welcome.Show)
 	signedIn.Get("/lookup", lookup.Index).Name("lookup.index")
+	signedIn.Get("/battle", battle.Index).Name("battle.index")
 	signedIn.Get("/guides", guides.Index).Name("guides.index")
 	signedIn.Get("/guides/{guide}", guides.Show).Name("guides.show")
 	signedIn.Get("/guides/{guide}/{page...}", guides.ShowPage).Name("guides.page")
@@ -42,6 +45,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	signedIn.Get("/teams", teams.Index).Name("teams.index")
 	signedIn.Post("/teams", teams.Store).Name("teams.store")
 	signedIn.Delete("/teams/{name}", teams.Destroy).Name("teams.destroy")
+	signedIn.Get("/teams/{name}/edit", teammembers.Edit).Name("teams.edit")
+	signedIn.Put("/teams/{name}", teammembers.Update).Name("teams.update")
 	signedIn.Post("/teams/enshrine", teamenshrines.Store).Name("teams.enshrine")
 	signedIn.Post("/teams/{name}/evolution", teamevolutions.Store).Name("teams.evolve")
 	signedIn.Get("/hall-of-fame", halloffame.Index).Name("hall-of-fame.index")

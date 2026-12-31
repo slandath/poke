@@ -28,11 +28,19 @@ type Team struct {
 }
 
 // TeamPokemon is one member of a team, stored by name; details come from
-// PokeAPI at read time.
+// PokeAPI at read time. Level, Nature and Move1–Move4 are its battle data for
+// Battle Companion (spec 10, detail 20), all optional. Moves are PokeAPI move
+// slugs and natures are lowercase nature names.
 type TeamPokemon struct {
 	ID        int64     `json:"id"`
 	TeamID    int64     `json:"team_id"`
 	Name      string    `json:"name"`
+	Level     *int      `json:"level"`
+	Nature    *string   `json:"nature"`
+	Move1     *string   `json:"move1"`
+	Move2     *string   `json:"move2"`
+	Move3     *string   `json:"move3"`
+	Move4     *string   `json:"move4"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 
@@ -45,4 +53,23 @@ func (Team) TableName() string {
 
 func (TeamPokemon) TableName() string {
 	return "team_pokemon"
+}
+
+// Moves returns the member's stored moves in slot order, skipping empty
+// slots.
+func (p TeamPokemon) Moves() []string {
+	var moves []string
+	for _, move := range []*string{p.Move1, p.Move2, p.Move3, p.Move4} {
+		if move != nil && *move != "" {
+			moves = append(moves, *move)
+		}
+	}
+
+	return moves
+}
+
+// HasBattleData reports whether Battle Companion considers the member: it
+// needs a level and at least one move (spec 10, decision 6).
+func (p TeamPokemon) HasBattleData() bool {
+	return p.Level != nil && len(p.Moves()) > 0
 }
