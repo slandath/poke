@@ -10,6 +10,7 @@ Stock Laravel Go (`go.laravel.com`), server-rendered `resources/views/*.html` + 
 - `models/` — database models (and `CurrentUser`).
 - `services/` — application services built in `services.New` and accessed via `services.From(ctx)`.
 - `resources/views/` — server-rendered HTML templates + layout.
+- `public/vendor/` — vendored Bootstrap 5.3.9 + Bootstrap Icons; `public/css/app.css` and `public/js/main.js` hold app CSS and Bootstrap initialization (spec 05).
 - `database/` — migrations, seeders, factories.
 - `tests/feature/` — HTTP feature tests using `tests.New(t)`.
 - `specs/` — per-feature specs; `specs/active.md` names the governing spec.
@@ -25,6 +26,7 @@ Stock Laravel Go (`go.laravel.com`), server-rendered `resources/views/*.html` + 
 ## Conventions
 
 - Server-rendered by default; client-side reactivity only where a heavily trafficked or heavily interactive page earns it (Inertia deferred).
+- Build UI from Bootstrap components first. Load the `bootstrap-ui` skill before designing a page or changing views, CSS or JS. Bootstrap's own JavaScript (the vendored bundle, its `data-bs-*` attributes, documented initialization) is allowed. Other JavaScript is fine where it's needed, but never where CSS (Bootstrap's classes or plain CSS) or a Bootstrap component would do the job.
 - Team storage is name-only + live PokeAPI fetch with cache; matchup math is type-comparison only in v1.
 - Check sibling handlers/models first and match existing patterns; organize by domain, keep handlers lean and resource-oriented.
 - Guides v1 ship as checked-in content (FireRed only); later guides go behind a feature flag.
@@ -46,7 +48,7 @@ Every change follows `specs/07-agent-pr-workflow.md`, whichever spec is active:
 - Wait for CI and CodeRabbit without busy-polling. Implement every CodeRabbit comment, or decline it with a reason when it conflicts with the active spec or `AGENTS.md` or is wrong. Reply to and resolve every thread. Stop after 3 rounds.
 - Small scope requests are yours to make (Specs, below). Decline bigger ones, log them as an issue, and keep going.
 - If CodeRabbit is rate-limited, ask once with `@coderabbitai review`. If no review comes within 30 minutes, merge without it and say so on the PR.
-- For view, CSS or JS changes, check light and dark mode at phone and desktop widths, and post screenshots on the PR (spec 07, decision 11).
+- For view, CSS or JS changes, run the `bootstrap-ui` component check (its **Bootstrap components** list goes in the PR body), then check light and dark mode at phone and desktop widths, and post screenshots on the PR (spec 07, decision 11).
 - Once every gate in spec 07 decision 5 passes, and no `deploy-freeze` issue is open (the revert PR that issue names is the one exception), arm auto-merge: `gh pr merge <n> --auto --squash --delete-branch --match-head-commit <reviewed-sha>`. Run `gh pr merge <n> --disable-auto` before pushing anything more to that PR. Dependabot patch and minor bumps count too.
 - After it merges, confirm the Railway deploy of the merge SHA is `SUCCESS` and the URL checks pass, then comment `Deploy verified:` on the PR (spec 07, decision 14). If not: open a `deploy-freeze` issue, disarm every armed PR, roll back with `railway redeploy --commit <sha from the newest Deploy verified comment>`, open a `needs-owner` issue with the failed deployment's logs, and open a revert PR. Merge nothing but the revert until its deploy is verified (decision 15).
 - Stop and hand to the owner instead of merging: leave auto-merge off, add the `needs-owner` label, and comment why. That label is the only way to reach the owner. Stop for anything in spec 07 decision 6:
@@ -66,3 +68,17 @@ Every change follows `specs/07-agent-pr-workflow.md`, whichever spec is active:
 - Small scope changes inside an accepted spec are yours to make: clarifications, edge cases, small UI tweaks. Edit the spec, mark the line "agent decision, PR #n", and list it in the PR. New features, pages, routes or data-model changes, new specs, accepting a spec, and removing a decision need the owner's approval (spec 07, decision 9).
 - No build starts without an active spec. One spec is active at a time. When every acceptance box in it is checked, move `specs/active.md` to the next spec in its queue yourself, without asking.
 - Interview record: Final `project.md` in the session workspace (see session scratch); decisions there govern these specs.
+
+## Skills
+
+Load the relevant skill under `.agents/skills/` when working on these areas. Before any UI work, load `bootstrap-ui`:
+
+- `bootstrap-ui` — Required for UI work: picks the Bootstrap 5.3 component for each interaction, sets the JavaScript rule (CSS or a Bootstrap component first; JavaScript only for what they can't do), and runs the pre-handoff component check.
+- `bootstrap-components`, `bootstrap-forms` — Vendored third-party Bootstrap 5.3 reference: component and form patterns with copyable markup (provenance in `.agents/skills/SOURCE.md`; `bootstrap-ui` wins on conflict).
+- `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
+- `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
+- `validation-and-input` — Typed request bodies (`r.Validate`), query structs (`r.Query`), `validation.For` rules, and custom rules.
+- `auth-and-authorization` — Session/request authentication, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
+- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
+- `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
+- `upgrading-laravel-go` — Upgrading `go.laravel.com` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
