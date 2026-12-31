@@ -73,8 +73,11 @@ Native elements aren't banned. A real `<button>`, `<a>`, `<table>` and `<form>` 
 1. Scan the diff for stand-ins:
 
    ```sh
-   git diff origin/main -- <template and CSS paths below> | grep -nE '^\+.*(<details|<summary|alert\(|confirm\(|prompt\(|<script|style=|addEventListener|classList|\.hidden)'
+   git add -N resources/views public/css public/js
+   git diff origin/main -- resources/views public/css public/js | grep -nE '^\+.*(<details|<summary|alert\(|confirm\(|prompt\(|<script|style=|[[:space:]]on[a-z]+=|addEventListener|classList|\.hidden)'
    ```
+
+   `git add -N` records new files without staging their content, so files you haven't added yet still show up in the diff. The pattern also catches inline handlers such as `onchange=`, `onsubmit=` and `onclick=`.
 
 2. In the PR body, add a **Bootstrap components** section. List each UI element you added or changed and the component it uses, or "plain HTML because …". Every hit from step 1 needs a line.
 3. For every new script, the list says what it does and why CSS or a Bootstrap component couldn't. A script that only changes how something looks (inline styles, class toggles for hover, visibility or layout) should be CSS instead (rule 3). One that re-creates a component should be that component (rule 4).
@@ -83,7 +86,6 @@ Native elements aren't banned. A real `<button>`, `<a>`, `<table>` and `<form>` 
 ## This project (poke)
 
 - **Version and wiring:** Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, vendored under `public/vendor/` and linked with plain tags in `resources/views/layout.html`. There's no npm or Vite step (spec 05 amendment of 2026-12-21, spec 06). The global `bootstrap` object is available. Never swap the vendored files for Bootstrap 6.
-- **Where things go:** templates in `resources/views/**`, CSS in `public/css/app.css`, page JavaScript in `public/js/main.js`. `main.js` holds the tooltip initialization and the Bootstrap docs' color-mode toggler, both documented Bootstrap patterns. Paths for the component check: `resources/views public/css public/js`.
+- **Where things go:** templates in `resources/views/**`, CSS in `public/css/app.css`, page JavaScript in `public/js/main.js`. `main.js` holds the tooltip initialization and the Bootstrap docs' color-mode toggler, both documented Bootstrap patterns. The component check scans `resources/views`, `public/css` and `public/js`.
 - **Look:** stock Bootstrap palette with no brand `--bs-*` overrides (spec 05, decision 2). The per-type badge colors (`.type-*`) are the one custom visual asset. Icon-only buttons carry an `aria-label` plus a matching Bootstrap tooltip (spec 05, decisions 9 and 11).
-- **Known stand-ins to replace when the view is next touched:** the "Match-ups" `<details>` on each roster card in `resources/views/teams/index.html` should become a Collapse (spec 05, decision 7, amended 2026-12-30).
 - **Visual check:** after the component check, check light and dark at ~390px and desktop, with screenshots on the PR (`specs/07-agent-pr-workflow.md`, decision 11).

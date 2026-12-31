@@ -11,4 +11,5 @@ Notes for use:
 
 - The example files load Bootstrap 5.3.8 from jsDelivr with `<script>`/`<link>` tags. Never copy those tags into this app. The layout already loads Bootstrap (see `bootstrap-ui`, "This project").
 - Placeholder images point at `via.placeholder.com`. Don't ship those either.
+- The copies have known gaps, listed in the CodeRabbit review of PR #20 and left as-is so the copies stay unmodified. Many examples leave icon-only buttons and controls without an accessible name, or don't link error text to its field. A few have behavior bugs too: carousel indicators sit outside the carousel, scrollspy offsets are wrong, and some carousel CSS variables don't exist in 5.3.9. Treat the markup as a starting point. Anything you copy must meet `bootstrap-ui` and spec 05 decision 9 (an accessible name on every control, decorative icons `aria-hidden`, errors linked by `aria-describedby`, motion guarded by `prefers-reduced-motion`). Check behavior against the 5.3 docs.
 - To refresh or drop these copies, replace or delete both folders together and update this file.
