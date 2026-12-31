@@ -123,7 +123,7 @@ func TestRosterRendersCardsWithTypeBadgesAndMatchups(t *testing.T) {
 	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
 	res.AssertSee(`class="badge rounded-pill type-electric">Electric</span>`)
 	res.AssertSee("Match-ups")
-	res.AssertSee(`<span class="text-body-secondary">Weak:</span>`)
+	res.AssertSee(`<div class="small fw-semibold text-body-secondary mb-2">Weak</div>`)
 	res.AssertSee(`class="badge rounded-pill type-ground">Ground</span>`)
 	res.AssertSee(`action="/teams/Pikachu?version=scarlet"`)
 	res.AssertSee("Enshrine this team")
@@ -215,7 +215,8 @@ func TestPagesHaveTheirOwnTitles(t *testing.T) {
 	signedIn.Get("/guides/firered/walkthrough/first-badge").AssertOK().AssertSee("<title>1. Beginnings of Your Journey and the First Badge · Pokemon FireRed &amp; LeafGreen · Poke</title>")
 }
 
-// Game selects submit with a button, not inline JavaScript (spec 05, decisions 9 and 11).
+// Game pickers use no inline JavaScript: Teams links from a Bootstrap
+// dropdown, Hall of Fame submits with a button (spec 05, decisions 9 and 11).
 func TestGameSelectsHaveNoInlineScript(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
@@ -223,7 +224,7 @@ func TestGameSelectsHaveNoInlineScript(t *testing.T) {
 
 	teams := signedIn.Get("/teams").AssertOK()
 	teams.AssertDontSee("onchange")
-	teams.AssertSee(iconButton("btn btn-outline-primary", "Switch game", "bi-arrow-repeat"))
+	teams.AssertDontSee(`aria-label="Switch game"`)
 
 	hof := signedIn.Get("/hall-of-fame").AssertOK()
 	hof.AssertDontSee("onchange")
@@ -283,7 +284,7 @@ func TestEnshriningConfirmsInAModal(t *testing.T) {
 	)
 }
 
-func TestMatchupsUseABootstrapCollapse(t *testing.T) {
+func TestMatchupsUseABootstrapAccordion(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
 	seedTeam(t, client, user, "scarlet", "Pikachu")
@@ -291,9 +292,35 @@ func TestMatchupsUseABootstrapCollapse(t *testing.T) {
 
 	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
 	res.AssertDontSee("<details")
-	res.AssertSee(`data-bs-toggle="collapse" data-bs-target="#matchups-0" aria-expanded="false" aria-controls="matchups-0">Match-ups`)
-	res.AssertSee(`<div class="collapse" id="matchups-0">`)
+	res.AssertSeeInOrder(
+		`<div class="accordion accordion-flush border-top">`,
+		`<button class="accordion-button collapsed px-4" type="button" data-bs-toggle="collapse" data-bs-target="#matchups-0" aria-expanded="false" aria-controls="matchups-0">Match-ups</button>`,
+		`<div id="matchups-0" class="accordion-collapse collapse">`,
+		`<ul class="list-group list-group-flush border-top">`,
+		`<li class="list-group-item px-4 py-3">`, "Weak",
+		`<li class="list-group-item px-4 py-3">`, "Resistant",
+		`<li class="list-group-item px-4 py-3">`, "Immune",
+	)
 	res.AssertSee(`<img src="https://example.com/pikachu.png" alt="">`)
+}
+
+func TestTeamsGamePickerIsAGroupedDropdown(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	res := client.ActingAs(user).Get("/teams?version=firered").AssertOK()
+	res.AssertDontSee(`<select id="version"`)
+	res.AssertSee(`<button class="btn btn-outline-primary dropdown-toggle" type="button" id="game-picker" data-bs-toggle="dropdown" aria-expanded="false">`)
+	res.AssertSee(`<span class="visually-hidden">Game: </span>FireRed`)
+	res.AssertSeeInOrder(
+		`<ul class="dropdown-menu game-picker-menu" aria-labelledby="game-picker">`,
+		`<h6 class="dropdown-header">Generation I</h6>`,
+		`<a class="dropdown-item" href="/teams?version=red">Red</a>`,
+		`<h6 class="dropdown-header">Generation III</h6>`,
+		`<a class="dropdown-item active" href="/teams?version=firered" aria-current="true">FireRed</a>`,
+		`<h6 class="dropdown-header">Generation IX</h6>`,
+		`<a class="dropdown-item" href="/teams?version=scarlet">Scarlet</a>`,
+	)
 }
 
 func TestEmptyStatesRenderAsStatusAlerts(t *testing.T) {

@@ -108,8 +108,8 @@ func TestGameSelectShowsCapitalizedNames(t *testing.T) {
 	user := createUser(t, client, nil)
 
 	client.ActingAs(user).Get("/teams?version=scarlet").AssertOK().
-		AssertSee(`<option value="scarlet" selected>Scarlet</option>`).
-		AssertSee(`<option value="firered">FireRed</option>`)
+		AssertSee(`<a class="dropdown-item active" href="/teams?version=scarlet" aria-current="true">Scarlet</a>`).
+		AssertSee(`<a class="dropdown-item" href="/teams?version=firered">FireRed</a>`)
 
 	client.ActingAs(user).Get("/lookup").AssertOK().
 		AssertSee(`<option value="red" selected>Red</option>`)

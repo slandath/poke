@@ -315,18 +315,8 @@ body:has(.theme-toggle .dropdown-menu.show) .theme-tooltip {
     min-width: 0;
 }
 
-/* Roster "Match-ups" collapse toggle: the chevron follows Bootstrap's aria-expanded. */
-.matchups-toggle .bi {
-    display: inline-block;
-    transition: transform 0.2s ease-in-out;
-}
-
-.matchups-toggle[aria-expanded='true'] .bi {
-    transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .matchups-toggle .bi {
-        transition: none;
-    }
+/* Teams game picker: the generation-grouped menu scrolls instead of running off the screen. */
+.game-picker-menu {
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
 }

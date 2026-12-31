@@ -54,3 +54,23 @@ func TestGameVersionLabelFallsBackToSlug(t *testing.T) {
 		t.Errorf("GameVersionLabel(%q) = %q, want the slug", "not-a-game", got)
 	}
 }
+
+func TestGameGenerationsListEveryVersionOnce(t *testing.T) {
+	seen := map[string]int{}
+	for _, generation := range pokeapi.GameGenerations {
+		if len(generation.Versions) == 0 {
+			t.Errorf("%s has no versions", generation.Name)
+		}
+		for _, version := range generation.Versions {
+			seen[version]++
+		}
+	}
+	for _, version := range pokeapi.GameVersions {
+		if seen[version] != 1 {
+			t.Errorf("version %q appears %d times in GameGenerations, want 1", version, seen[version])
+		}
+	}
+	if len(seen) != len(pokeapi.GameVersions) {
+		t.Errorf("GameGenerations has %d versions, GameVersions has %d", len(seen), len(pokeapi.GameVersions))
+	}
+}
