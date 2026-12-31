@@ -111,7 +111,7 @@ func TestLookupErrorRendersAsAlert(t *testing.T) {
 	lookupFake(client).Respond("pokeapi.co/api/v2/pokemon/missingno", httpclienttest.Status(404))
 
 	client.Get("/lookup?name=missingno").AssertOK().
-		AssertSee(`class="alert alert-danger" role="alert">Pokemon not found.</div>`)
+		AssertSee(`class="alert alert-danger" role="alert">Pokémon not found.</div>`)
 }
 
 func TestRosterRendersCardsWithTypeBadgesAndMatchups(t *testing.T) {
@@ -149,7 +149,7 @@ func TestTeamActionButtonsAreIconOnly(t *testing.T) {
 
 	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
 	res.AssertSee(iconButton("btn btn-primary w-100", "Add", "bi-plus-lg"))
-	res.AssertSee(iconButton("btn btn-sm btn-danger", "Remove", "bi-trash"))
+	res.AssertSee(iconButton("btn btn-danger", "Remove", "bi-trash"))
 	res.AssertSee(`<button type="button" class="btn btn-primary" aria-label="Enshrine team" data-bs-toggle="modal" data-bs-target="#enshrine-dialog" data-bs-title="Enshrine team"><i class="bi bi-trophy" aria-hidden="true"></i></button>`)
 	res.AssertSee(iconButton("btn btn-primary", "Enshrine team", "bi-trophy"))
 	res.AssertDontSee(`></i>Add</button>`)
@@ -247,6 +247,25 @@ func TestDeletingAMemorialConfirmsInAModal(t *testing.T) {
 		"Delete this memorial?",
 		iconButton("btn btn-danger", "Delete memorial", "bi-trash"),
 	)
+}
+
+func TestRemovingAPokemonConfirmsInAModal(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	seedTeam(t, client, user, "scarlet", "Pikachu")
+	fakePikachu(t, client, "pikachu")
+
+	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
+	res.AssertSee(`<button type="button" class="btn btn-sm btn-danger" aria-label="Remove" data-bs-toggle="modal" data-bs-target="#remove-member-0" data-bs-title="Remove"><i class="bi bi-trash" aria-hidden="true"></i></button>`)
+	res.AssertSeeInOrder(
+		`<div class="modal fade" id="remove-member-0" tabindex="-1" aria-labelledby="remove-member-0-title" aria-hidden="true">`,
+		`<form method="POST" action="/teams/Pikachu?version=scarlet" class="modal-content">`,
+		`name="_method" value="DELETE"`,
+		"Remove Pikachu?",
+		"leaves your Scarlet team. You can add it back at any time.",
+		iconButton("btn btn-danger", "Remove", "bi-trash"),
+	)
+	res.AssertDontSee(iconButton("btn btn-sm btn-danger", "Remove", "bi-trash"))
 }
 
 func TestEnshriningConfirmsInAModal(t *testing.T) {

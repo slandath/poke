@@ -33,7 +33,7 @@ func pokemonUnavailableMessage(err error) string {
 		return "PokeAPI is rate-limiting requests. Please try again later."
 	}
 
-	return "Could not load Pokemon data right now. Please try again later."
+	return "Could not load Pokémon data right now. Please try again later."
 }
 
 type versionQuery struct {
@@ -180,7 +180,7 @@ func Store(r *web.Request) *web.Response {
 
 	pokemon, _, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), form.Pokemon)
 	if errors.Is(err, pokeapi.ErrNotFound) {
-		return web.Redirect("/teams?version="+version).With("error", "Pokemon not found.")
+		return web.Redirect("/teams?version="+version).With("error", "Pokémon not found.")
 	}
 	if err != nil {
 		return web.Redirect("/teams?version="+version).With("error", pokemonUnavailableMessage(err))

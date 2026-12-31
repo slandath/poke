@@ -102,7 +102,7 @@ func TestLookupUnknownPokemonShowsNotFound(t *testing.T) {
 	fake.Respond("pokeapi.co/api/v2/pokemon/missingno", httpclienttest.Status(404))
 
 	res := client.Get("/lookup?name=missingno").AssertOK()
-	res.AssertSee("Pokemon not found.")
+	res.AssertSee("Pokémon not found.")
 	res.AssertDontSee("Team recommendations")
 }
 
@@ -117,7 +117,7 @@ func TestLookupUpstreamFailuresShowUserMessage(t *testing.T) {
 			stub: func(fake *httpclienttest.Fake) {
 				fake.Respond("pokeapi.co/api/v2/pokemon/pikachu", httpclienttest.Status(500))
 			},
-			want: "Could not load Pokemon data right now. Please try again later.",
+			want: "Could not load Pokémon data right now. Please try again later.",
 		},
 		{
 			name: "pokemon rate limited",
@@ -132,7 +132,7 @@ func TestLookupUpstreamFailuresShowUserMessage(t *testing.T) {
 				stubPokemon(fake, "pikachu", "electric")
 				fake.Respond("pokeapi.co/api/v2/type/electric", httpclienttest.Status(503))
 			},
-			want: "Could not load Pokemon data right now. Please try again later.",
+			want: "Could not load Pokémon data right now. Please try again later.",
 		},
 		{
 			name: "type rate limited",

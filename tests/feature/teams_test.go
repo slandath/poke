@@ -148,7 +148,7 @@ func TestUnknownPokemonShowsNotFound(t *testing.T) {
 
 	signedIn := client.ActingAs(user)
 	signedIn.Post("/teams", addForm("scarlet", "missingno")).AssertRedirect("/teams?version=scarlet").
-		AssertSee("Pokemon not found.")
+		AssertSee("Pokémon not found.")
 	client.AssertDatabaseMissing("team_pokemon", db.Values{"name": "Missingno"})
 }
 
@@ -283,7 +283,7 @@ func TestUsersCannotDeleteEachOthersMemorials(t *testing.T) {
 func TestPokeAPIOutageKeepsTheTeamUsable(t *testing.T) {
 	for status, message := range map[int]string{
 		429: "PokeAPI is rate-limiting requests.",
-		500: "Could not load Pokemon data right now.",
+		500: "Could not load Pokémon data right now.",
 	} {
 		client := tests.New(t)
 		user := createUser(t, client, nil)

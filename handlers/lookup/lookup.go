@@ -75,7 +75,7 @@ func Index(r *web.Request) *web.Response {
 		return web.View("lookup.index", page)
 	}
 	if utf8.RuneCountInString(name) > 100 {
-		page.Error = "Pokemon not found."
+		page.Error = "Pokémon not found."
 		return web.View("lookup.index", page)
 	}
 
@@ -180,11 +180,11 @@ func newRanking(title string, ranked []pokeapi.Recommendation) rankingView {
 func pokemonErrorMessage(err error) string {
 	switch {
 	case errors.Is(err, pokeapi.ErrNotFound):
-		return "Pokemon not found."
+		return "Pokémon not found."
 	case errors.Is(err, pokeapi.ErrRateLimited):
 		return "PokeAPI is rate-limiting requests. Please try again later."
 	default:
-		return "Could not load Pokemon data right now. Please try again later."
+		return "Could not load Pokémon data right now. Please try again later."
 	}
 }
 
@@ -193,5 +193,5 @@ func recommendationsErrorMessage(err error) string {
 		return "PokeAPI is rate-limiting requests. Team recommendations are unavailable right now. Please try again later."
 	}
 
-	return "Could not load Pokemon data for your team right now. Team recommendations are unavailable. Please try again later."
+	return "Could not load Pokémon data for your team right now. Team recommendations are unavailable. Please try again later."
 }
