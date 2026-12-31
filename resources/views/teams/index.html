@@ -14,13 +14,22 @@
             {{if $g}}<li><hr class="dropdown-divider"></li>{{end}}
             <li><h6 class="dropdown-header">{{$generation.Name}}</h6></li>
             {{range $generation.Versions}}
-            <li><a class="dropdown-item{{if eq . $.Version}} active{{end}}" href="/teams?version={{.}}"{{if eq . $.Version}} aria-current="true"{{end}}>{{gameVersion .}}</a></li>
+            <li><a class="dropdown-item{{if eq . $.Version}} active{{end}}" href="/teams?version={{.}}"{{if eq . $.Version}} aria-current="true"{{end}}>{{gameVersion .}}{{if eq . $.Current}}<span class="badge text-bg-secondary ms-2">Current</span>{{end}}</a></li>
             {{end}}
             {{end}}
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="/games"><i class="bi bi-gear me-2" aria-hidden="true"></i>{{if .GamesChosen}}Edit my games…{{else}}Choose my games…{{end}}</a></li>
         </ul>
     </div>
+    {{if eq .Version .Current}}
+    <span class="badge text-bg-primary">Current game</span>
+    {{else if .CanSetCurrent}}
+    <form method="POST" action="/games/current">
+        {{csrfField}}
+        {{methodField "PUT"}}
+        <button type="submit" class="btn btn-outline-primary" name="version" value="{{.Version}}"><i class="bi bi-pin-angle me-1" aria-hidden="true"></i>Set as current game</button>
+    </form>
+    {{end}}
 </div>
 
 <section class="card mb-4">

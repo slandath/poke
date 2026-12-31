@@ -137,8 +137,12 @@ type indexPage struct {
 	Editable    bool
 	Generations []pokeapi.GameGeneration
 	GamesChosen bool
-	Members     []memberView
-	Error       string
+	// Current is the current game, or ""; CanSetCurrent shows the "Set as
+	// current game" button (spec 11, detail 18).
+	Current       string
+	CanSetCurrent bool
+	Members       []memberView
+	Error         string
 }
 
 func Index(r *web.Request) *web.Response {
@@ -176,7 +180,9 @@ func Index(r *web.Request) *web.Response {
 		Editable:    pokeapi.DamageModeled(version),
 		Generations: choice.Generations(version),
 		GamesChosen: choice.Chosen,
+		Current:     choice.Current,
 	}
+	page.CanSetCurrent = version != choice.Current && choice.CanBeCurrent(version)
 	for _, member := range members {
 		pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), member.Name)
 		if err != nil {

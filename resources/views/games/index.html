@@ -10,6 +10,38 @@
 <div class="alert alert-danger" role="alert">Choose games from the list. Nothing was saved.</div>
 {{end}}
 
+<section class="card mb-4" aria-labelledby="current-game-heading">
+    <div class="card-body">
+        <h2 class="h5 card-title" id="current-game-heading">Current game</h2>
+        <p class="card-text text-body-secondary">{{if .Current}}Teams, Lookup and Battle open on {{gameVersion .Current}}.{{else}}Pick the game you're playing now. Teams, Lookup and Battle will open on it.{{end}}</p>
+        <div class="d-flex flex-wrap align-items-end gap-2">
+            <form method="POST" action="/games/current" class="d-flex flex-wrap align-items-end gap-2">
+                {{csrfField}}
+                {{methodField "PUT"}}
+                <div>
+                    <label for="current-version" class="form-label">Game</label>
+                    <select id="current-version" name="version" class="form-select">
+                        {{range .CurrentChoices}}
+                        <optgroup label="{{.Name}}">
+                            {{range .Versions}}<option value="{{.}}"{{if eq . $.Current}} selected{{end}}>{{gameVersion .}}</option>{{end}}
+                        </optgroup>
+                        {{end}}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-pin-angle me-2" aria-hidden="true"></i>Set as current</button>
+            </form>
+            {{if .Current}}
+            <form method="POST" action="/games/current">
+                {{csrfField}}
+                {{methodField "DELETE"}}
+                <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-2" aria-hidden="true"></i>Clear</button>
+            </form>
+            {{end}}
+        </div>
+    </div>
+</section>
+
+<h2 class="h5">Games you own</h2>
 <div class="d-flex flex-wrap gap-2 mb-4">
     <form method="POST" action="/games">
         {{csrfField}}
@@ -33,7 +65,7 @@
         <div class="d-flex flex-wrap gap-2">
             {{range .Versions}}
             <input type="checkbox" class="btn-check" name="versions[]" value="{{.}}" id="game-{{.}}" autocomplete="off"{{if index $.Owned .}} checked{{end}}>
-            <label class="btn btn-outline-primary" for="game-{{.}}">{{gameVersion .}}</label>
+            <label class="btn btn-outline-primary" for="game-{{.}}">{{gameVersion .}}{{if eq . $.Current}}<span class="badge text-bg-secondary ms-2">Current</span>{{end}}</label>
             {{end}}
         </div>
     </fieldset>

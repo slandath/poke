@@ -52,6 +52,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	signedIn.Get("/hall-of-fame", halloffame.Index).Name("hall-of-fame.index")
 	signedIn.Get("/games", games.Index).Name("games.index")
 	signedIn.Put("/games", games.Update).Name("games.update")
+	signedIn.Put("/games/current", games.UpdateCurrent).Name("games.current.update")
+	signedIn.Delete("/games/current", games.DestroyCurrent).Name("games.current.destroy")
 	signedIn.Delete("/hall-of-fame/{id}", halloffame.Destroy).Name("hall-of-fame.destroy")
 
 	route.Fallback(func(*web.Request) *web.Response {
