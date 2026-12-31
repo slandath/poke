@@ -77,7 +77,7 @@ purugly|39|growl,slash,aerial-ace,u-turn|thick-fat|sitrus-berry
 zubat|18|absorb,poison-fang,supersonic,mean-look|inner-focus
 skuntank|20|flamethrower,poison-gas,acid-spray,snarl|aftermath|sitrus-berry
 
---sat1|Saturn||/leaders/dp-saturn#Vallor Cavern
+--sat1|Saturn||/leaders/dp-saturn#Lake Valor
 kadabra|35|kinesis,reflect,psychic,rain-dance|inner-focus|damp-rock
 bronzor|35|payback,gyro-ball,confuse-ray,extrasensory|levitate
 toxicroak|37|revenge,mud-slap,toxic,thief|dry-skin|
