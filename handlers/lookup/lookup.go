@@ -57,18 +57,23 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	choice, err := models.GameChoices(r, models.CurrentUser(r).ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	version := pokeapi.NormalizeVersion(query.Version)
 	if version == "" {
 		if strings.TrimSpace(query.Version) != "" {
 			return web.Redirect("/lookup").With("error", "Unknown game version.")
 		}
-		version = pokeapi.DefaultGameVersion
+		version = choice.DefaultVersion()
 	}
 
 	name := strings.TrimSpace(query.Name)
 	page := lookupPage{
 		Version:  version,
-		Versions: pokeapi.GameVersions,
+		Versions: choice.Versions(version),
 		Name:     name,
 	}
 	if name == "" {

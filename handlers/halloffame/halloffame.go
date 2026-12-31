@@ -57,7 +57,12 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	page := indexPage{Version: version, Versions: pokeapi.GameVersions}
+	choice, err := models.GameChoices(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	page := indexPage{Version: version, Versions: choice.Versions(version)}
 	for _, memorial := range memorials {
 		members, err := model.Query[models.TeamPokemon]().
 			WhereEq("team_id", memorial.ID).

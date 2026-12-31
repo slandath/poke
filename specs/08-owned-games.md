@@ -21,7 +21,7 @@ The game pickers list all 53 allowlisted versions, including ones most players w
 6. **Saving:** the form posts the checked versions. Each must be on the allowlist (`pokeapi.NormalizeVersion`); an unknown version fails validation with a message and saves nothing. Saving replaces the user's whole set in one transaction. Saving with nothing checked clears the set, which means all games again. After a save, the page redirects back to `/games` with a "Saved." status alert.
 7. **Picker order and grouping:** pickers keep the allowlist's generation order and show only the visible games. The Teams dropdown drops generation headers that would be empty. The Lookup and Hall of Fame selects keep their current flat order (Hall of Fame keeps its "All games" option).
 8. **Default game:** when `/teams` or `/lookup` is opened without `?version=` and the user has an owned set that excludes `red` (today's default), the page uses the first owned game in generation order. An explicit `?version=` for any allowlisted game still works, owned or not, so links and bookmarks never break; that game then shows in the picker as the current one.
-9. **UI:** each game is a toggle built with Bootstrap's `.btn-check` + `.btn-outline-primary` (checkbox `name="versions[]"`, `value` = slug, label = game name), wrapped in a flex-wrap gap stack under a heading per generation. "Select all" and "Clear" are plain submit buttons that post the full set or an empty set, with no JavaScript. Save is a primary button with visible text, since it's a form action like the login buttons.
+9. **UI:** each game is a toggle built with Bootstrap's `.btn-check` + `.btn-outline-primary` (checkbox `name="versions[]"`, `value` = slug, label = game name), wrapped in a flex-wrap gap stack under a heading per generation. "Select all" and "Clear" are plain submit buttons that post the full set or an empty set, with no JavaScript. Save is a primary button with visible text, since it's a form action like the login buttons. "Select all" (`bi-check2-all`) and "Clear" (`bi-x-circle`) are outline-secondary buttons with visible text, like the account menu's Connect buttons. Save has a `bi-floppy` icon. Once a user has chosen, the Teams picker item reads "Edit my games…" instead of "Choose my games…" (agent decisions, PR #30).
 
 ## Scope
 
@@ -37,13 +37,13 @@ Out of scope:
 
 ## Acceptance
 
-- [ ] A user with no owned games sees every game in all three pickers, exactly as before.
-- [ ] On `/games`, a user marks FireRed and Scarlet and saves. The Teams dropdown then lists only FireRed and Scarlet (plus any game they've played), with empty generation headers dropped, and Lookup and Hall of Fame list the same games.
-- [ ] A game with a non-empty active team or a memorial stays in the pickers after it's unmarked.
-- [ ] Saving with nothing checked returns the user to all games. Saving an unknown version fails with a message and changes nothing.
-- [ ] `/teams` and `/lookup` without `?version=` open the first owned game when `red` isn't owned. An explicit `?version=` for an unowned allowlisted game still works.
-- [ ] One user's owned games never affect another user's pickers.
-- [ ] The page and the picker changes pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11).
+- [x] A user with no owned games sees every game in all three pickers, exactly as before. (test: `TestUsersWithNoOwnedGamesSeeEveryGame`; PR #30)
+- [x] On `/games`, a user marks FireRed and Scarlet and saves. The Teams dropdown then lists only FireRed and Scarlet (plus any game they've played), with empty generation headers dropped, and Lookup and Hall of Fame list the same games. (tests: `TestMyGamesPageListsEveryGameAsAToggle`, `TestSavingOwnedGamesFiltersEveryPicker`; checked in a browser, PR #30)
+- [x] A game with a non-empty active team or a memorial stays in the pickers after it's unmarked. (test: `TestPlayedGamesStayListedWhenNotOwned`, which also checks that an empty active team doesn't count; PR #30)
+- [x] Saving with nothing checked returns the user to all games. Saving an unknown version fails with a message and changes nothing. (tests: `TestSavingNoGamesShowsEveryGameAgain`, `TestSavingAnUnknownGameChangesNothing`; PR #30)
+- [x] `/teams` and `/lookup` without `?version=` open the first owned game when `red` isn't owned. An explicit `?version=` for an unowned allowlisted game still works. (test: `TestPagesOpenOnTheFirstOwnedGameWhenRedIsNotOwned`; PR #30)
+- [x] One user's owned games never affect another user's pickers. (test: `TestOwnedGamesAreKeptPerUser`; PR #30)
+- [x] The page and the picker changes pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11). (no scan hits; screenshots in `pr-screenshots/pr-30/`, posted on PR #30)
 
 ## Go test checks (`go test ./...`)
 

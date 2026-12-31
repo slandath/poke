@@ -17,6 +17,8 @@
             <li><a class="dropdown-item{{if eq . $.Version}} active{{end}}" href="/teams?version={{.}}"{{if eq . $.Version}} aria-current="true"{{end}}>{{gameVersion .}}</a></li>
             {{end}}
             {{end}}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/games"><i class="bi bi-gear me-2" aria-hidden="true"></i>{{if .GamesChosen}}Edit my games…{{else}}Choose my games…{{end}}</a></li>
         </ul>
     </div>
 </div>

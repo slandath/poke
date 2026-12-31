@@ -1,0 +1,43 @@
+{{template "layout" .}}
+
+{{define "title"}}My games · Poke{{end}}
+
+{{define "content"}}
+<h1 class="h2 mb-2">My games</h1>
+<p class="text-body-secondary mb-4">Pick the games you own. Teams, Lookup and Hall of Fame will list only these, plus any game you've already played. Save with none picked to see every game.</p>
+
+{{if errors}}
+<div class="alert alert-danger" role="alert">Choose games from the list. Nothing was saved.</div>
+{{end}}
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <form method="POST" action="/games">
+        {{csrfField}}
+        {{methodField "PUT"}}
+        {{range .AllVersions}}<input type="hidden" name="versions[]" value="{{.}}">{{end}}
+        <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-check2-all me-2" aria-hidden="true"></i>Select all</button>
+    </form>
+    <form method="POST" action="/games">
+        {{csrfField}}
+        {{methodField "PUT"}}
+        <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-2" aria-hidden="true"></i>Clear</button>
+    </form>
+</div>
+
+<form method="POST" action="/games">
+    {{csrfField}}
+    {{methodField "PUT"}}
+    {{range .Generations}}
+    <fieldset class="mb-4">
+        <legend class="h5">{{.Name}}</legend>
+        <div class="d-flex flex-wrap gap-2">
+            {{range .Versions}}
+            <input type="checkbox" class="btn-check" name="versions[]" value="{{.}}" id="game-{{.}}" autocomplete="off"{{if index $.Owned .}} checked{{end}}>
+            <label class="btn btn-outline-primary" for="game-{{.}}">{{gameVersion .}}</label>
+            {{end}}
+        </div>
+    </fieldset>
+    {{end}}
+    <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-2" aria-hidden="true"></i>Save</button>
+</form>
+{{end}}

@@ -64,6 +64,7 @@
                         </ul>
                         {{with user}}
                         <p class="text-body-secondary small mt-3 mb-2">Signed in as {{.Name}}</p>
+                        <a class="btn btn-outline-secondary w-100 mb-2{{if eq (shared "nav") "games"}} active{{end}}" href="/games"{{if eq (shared "nav") "games"}} aria-current="page"{{end}}><i class="bi bi-controller me-2" aria-hidden="true"></i>My games</a>
                         {{range shared "connect"}}
                         <a class="btn btn-outline-secondary w-100 mb-2" href="/auth/{{.Provider}}/redirect"><i class="bi bi-{{.Provider}} me-2" aria-hidden="true"></i>Connect {{.Label}}</a>
                         {{end}}

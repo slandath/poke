@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/games"
 	"app/handlers/guides"
 	"app/handlers/halloffame"
 	"app/handlers/lookup"
@@ -42,6 +43,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	signedIn.Delete("/teams/{name}", teams.Destroy).Name("teams.destroy")
 	signedIn.Post("/teams/enshrine", teamenshrines.Store).Name("teams.enshrine")
 	signedIn.Get("/hall-of-fame", halloffame.Index).Name("hall-of-fame.index")
+	signedIn.Get("/games", games.Index).Name("games.index")
+	signedIn.Put("/games", games.Update).Name("games.update")
 	signedIn.Delete("/hall-of-fame/{id}", halloffame.Destroy).Name("hall-of-fame.destroy")
 
 	route.Fallback(func(*web.Request) *web.Response {

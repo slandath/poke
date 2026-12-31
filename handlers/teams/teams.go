@@ -104,6 +104,7 @@ type memberView struct {
 type indexPage struct {
 	Version     string
 	Generations []pokeapi.GameGeneration
+	GamesChosen bool
 	Members     []memberView
 	Error       string
 }
@@ -111,7 +112,12 @@ type indexPage struct {
 func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
-	query := versionQuery{Version: pokeapi.DefaultGameVersion}
+	choice, err := models.GameChoices(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	query := versionQuery{Version: choice.DefaultVersion()}
 	if err := r.QueryInto(&query); err != nil {
 		return web.Fail(err)
 	}
@@ -133,7 +139,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	page := indexPage{Version: version, Generations: pokeapi.GameGenerations}
+	page := indexPage{Version: version, Generations: choice.Generations(version), GamesChosen: choice.Chosen}
 	for _, member := range members {
 		pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), member.Name)
 		if err != nil {
