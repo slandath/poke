@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"go.laravel.com/httpclienttest"
+	"go.laravel.com/webtest"
 
 	"app/tests"
 )
@@ -19,31 +20,40 @@ func TestLayoutRendersBootstrapNavbarWithThemeToggle(t *testing.T) {
 	res.AssertSee(`data-bs-toggle="offcanvas"`)
 	res.AssertSee(`id="navDrawer"`)
 	res.AssertSee(`data-bs-dismiss="offcanvas"`)
-	res.AssertSee(`id="bd-theme"`)
 	res.AssertSee(`data-bs-theme-value="light"`)
 	res.AssertSee(`data-bs-theme-value="dark"`)
 	res.AssertSee(`data-bs-theme-value="auto"`)
 	res.AssertDontSee("localStorage") // theme logic lives in the built JS, not an inline script
 }
 
-func TestThemeToggleSitsNextToTheBrandOnTheLeft(t *testing.T) {
+// The theme choices live in the navigation drawer, not the navbar (spec 05,
+// decision 3, owner request 2026-12-30), for signed-out and signed-in visitors.
+func TestThemeChoicesSitInTheDrawer(t *testing.T) {
 	client := tests.New(t)
 
-	res := client.Get("/login").AssertOK()
-	res.AssertSeeInOrder(
-		`<a class="navbar-brand fw-semibold" href="/">Poke</a>`,
-		`<div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme (auto)">`,
-		`id="bd-theme"`,
-		`class="navbar-toggler"`,
-	)
+	for _, res := range []*webtest.Response{
+		client.Get("/login").AssertOK(),
+		signedInClient(t).Get("/teams").AssertOK(),
+	} {
+		res.AssertDontSee(`id="bd-theme"`)
+		res.AssertDontSee(`theme-toggle`)
+		res.AssertSeeInOrder(
+			`<a class="navbar-brand fw-semibold" href="/">Poke</a>`,
+			`class="navbar-toggler"`,
+			`<div class="offcanvas offcanvas-end" tabindex="-1" id="navDrawer"`,
+			`<p class="text-body-secondary small mb-2" id="theme-label">Theme</p>`,
+			`<div class="btn-group w-100" role="group" aria-labelledby="theme-label">`,
+			`<button type="button" class="btn btn-outline-primary" data-bs-theme-value="light" aria-pressed="false"><i class="bi bi-sun-fill me-1" aria-hidden="true"></i>Light</button>`,
+			`<button type="button" class="btn btn-outline-primary" data-bs-theme-value="dark" aria-pressed="false"><i class="bi bi-moon-stars-fill me-1" aria-hidden="true"></i>Dark</button>`,
+			`<button type="button" class="btn btn-outline-primary" data-bs-theme-value="auto" aria-pressed="true"><i class="bi bi-circle-half me-1" aria-hidden="true"></i>Auto</button>`,
+		)
+	}
 }
 
 func TestIconOnlyControlsHaveAccessibleNamesAndTooltips(t *testing.T) {
 	client := tests.New(t)
 
 	res := client.Get("/login").AssertOK()
-	res.AssertSee(`id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (auto)"`)
-	res.AssertSee(`<div class="dropdown theme-toggle me-auto" data-bs-title="Toggle theme (auto)">`)
 	res.AssertSee(`type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Toggle navigation menu" data-bs-title="Toggle navigation menu"`)
 	res.AssertSee(`type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu" data-bs-title="Close navigation menu"`)
 }
@@ -184,16 +194,6 @@ func TestLoginButtonsKeepTheirText(t *testing.T) {
 	res := client.Get("/login").AssertOK()
 	res.AssertSee("Continue with GitHub")
 	res.AssertSee("Continue with Discord")
-}
-
-// The theme menu opens under the toggle, which sits on the left, so it must
-// not be end-aligned: at 390px an end-aligned menu ran off the left edge.
-func TestThemeMenuOpensFromTheToggleOnTheLeft(t *testing.T) {
-	client := tests.New(t)
-
-	res := client.Get("/login").AssertOK()
-	res.AssertSee(`<ul class="dropdown-menu" aria-labelledby="bd-theme-text">`)
-	res.AssertDontSee(`dropdown-menu-end`)
 }
 
 func TestDrawerHasNoNestedNavLandmark(t *testing.T) {
