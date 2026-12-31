@@ -72,7 +72,7 @@ Out of scope:
 - [x] The navbar dropdown lists only owned games (all if none marked), with the current one checked. It shows the "Guide" item for FireRed and LeafGreen only, and "Go to team" and "Clear current game" only when a game is set. (PR #45)
 - [x] The current game shows the "Current" badge in the Teams picker and on `/games`, and Teams shows the "Set as current game" button or the "Current game" badge per decision 18. (PR #45)
 - [x] One user's current game never affects another user. (PR #45)
-- [ ] The navbar control and the page changes pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11). On phones the control is in the drawer, and at desktop width it's on the bar.
+- [x] The navbar control and the page changes pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11). On phones the control is in the drawer, and at desktop width it's on the bar. (PR #45: light and dark screenshots at 390px and 1280px in `pr-screenshots/pr-45/`, posted before merge)
 
 ## Go test checks (`go test ./...`)
 
