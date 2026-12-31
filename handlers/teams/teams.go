@@ -99,6 +99,35 @@ type memberView struct {
 	NoDamageFrom     []string
 	// Unavailable marks a member whose PokeAPI details could not be loaded.
 	Unavailable bool
+	// Evolutions are the next stages in the team's game. Empty hides the
+	// evolve control: fully evolved, none in this game, or PokeAPI failed
+	// (spec 09, decisions 2 and 10).
+	Evolutions []evolutionView
+}
+
+type evolutionView struct {
+	Value string
+	Name  string
+	Hint  string
+}
+
+// evolutionViews loads a member's next stages, or none when PokeAPI fails.
+func evolutionViews(r *web.Request, pokemon pokeapi.Pokemon, version string) []evolutionView {
+	evolutions, err := pokeapi.Evolutions(r, pokeapi.BaseURL(), pokemon, version)
+	if err != nil {
+		return nil
+	}
+
+	views := make([]evolutionView, 0, len(evolutions))
+	for _, evolution := range evolutions {
+		views = append(views, evolutionView{
+			Value: evolution.Name,
+			Name:  pokeapi.Capitalize(evolution.Name),
+			Hint:  evolution.Hint,
+		})
+	}
+
+	return views
 }
 
 type indexPage struct {
@@ -155,6 +184,7 @@ func Index(r *web.Request) *web.Response {
 			DoubleDamageFrom: damage.DoubleDamageFrom,
 			HalfDamageFrom:   damage.HalfDamageFrom,
 			NoDamageFrom:     damage.NoDamageFrom,
+			Evolutions:       evolutionViews(r, pokemon, version),
 		})
 	}
 

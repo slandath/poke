@@ -33,6 +33,15 @@ type pokemonView struct {
 	Immunities  []string
 }
 
+// familyStageView is one stage of the Evolution section (spec 09, detail 19).
+type familyStageView struct {
+	Value   string
+	Name    string
+	From    string
+	Hint    string
+	Current bool
+}
+
 type lookupPage struct {
 	Version             string
 	Versions            []string
@@ -44,6 +53,9 @@ type lookupPage struct {
 	RecommendationError string
 	NoTeamMessage       string
 	Rankings            []rankingView
+	// Family is the evolution family in the selected game; nil leaves the
+	// Evolution section out (PokeAPI failed, or not in this game).
+	Family []familyStageView
 }
 
 type lookupQuery struct {
@@ -101,6 +113,8 @@ func Index(r *web.Request) *web.Response {
 		Immunities:  damage.NoDamageFrom,
 	}
 
+	page.Family = familyViews(r, pokemon, version)
+
 	loadRecommendations(r, version, pokeapi.Matchup{Types: pokemon.Types, Relations: damage}, &page)
 
 	return web.View("lookup.index", page)
@@ -140,6 +154,28 @@ func loadRecommendations(r *web.Request, version string, opponent pokeapi.Matchu
 	}
 
 	page.Rankings = buildRankings(opponent, matchups)
+}
+
+// familyViews loads the Evolution section, or nil when PokeAPI fails
+// (spec 09, decision 10).
+func familyViews(r *web.Request, pokemon pokeapi.Pokemon, version string) []familyStageView {
+	stages, err := pokeapi.Family(r, pokeapi.BaseURL(), pokemon, version)
+	if err != nil {
+		return nil
+	}
+
+	views := make([]familyStageView, 0, len(stages))
+	for _, stage := range stages {
+		views = append(views, familyStageView{
+			Value:   stage.Name,
+			Name:    pokeapi.Capitalize(stage.Name),
+			From:    pokeapi.Capitalize(stage.From),
+			Hint:    stage.Hint,
+			Current: stage.Current,
+		})
+	}
+
+	return views
 }
 
 func activeMembers(r *web.Request, userID int64, version string) ([]models.TeamPokemon, error) {
