@@ -1,6 +1,6 @@
 # 11 — Current game
 
-**Status:** Accepted (2026-12-31, owner: "Accept, don't activate", answered in the agent session and recorded on this spec's PR). It was written from the owner's interview answers the same day. Decisions 1–11 are the owner's answers; the owner accepted decisions 12–20 as proposed. Active since 2026-12-31 (owner: "Please activate and ship spec 11", in the agent session, recorded on the activation PR).
+**Status:** Accepted (2026-12-31, owner: "Accept, don't activate", answered in the agent session and recorded on this spec's PR). It was written from the owner's interview answers the same day. Decisions 1–11 are the owner's answers; the owner accepted decisions 12–20 as proposed. Activated 2026-12-31 (owner: "Please activate and ship spec 11", recorded on PR #44) and implemented in PR #45, which checked every acceptance box.
 **Stack:** stock Laravel Go: one forward-only, non-destructive migration (a new nullable column), model helpers beside `models.GameChoices`, two routes in the existing `handlers/games` package, one middleware sharing layout data, server-rendered views; Bootstrap 5.3 components (spec 05, `bootstrap-ui` skill)
 **Supersedes:** spec 08 decision 8 (default game) only when a current game is set. Without one, spec 08 decision 8 applies unchanged.
 
