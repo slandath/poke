@@ -8,7 +8,15 @@
     <span class="text-body-secondary">{{gameVersion .Version}}</span>
 </div>
 
+{{if .Roster}}
+<p class="mb-3">Roster: <a href="{{.PrepURL}}" class="fw-semibold">{{.Roster}}</a></p>
+{{end}}
+
 <form method="GET" action="/battle" class="card card-body mb-4">
+    {{if .Prep}}
+    <input type="hidden" name="prep" value="{{.Prep}}">
+    {{if .Starter}}<input type="hidden" name="starter" value="{{.Starter}}">{{end}}
+    {{end}}
     <div class="row g-3">
         <div class="col-12 col-sm-6 col-lg-4">
             <label for="version" class="form-label">Game</label>

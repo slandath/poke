@@ -1,0 +1,10 @@
+{{/* The starter radio buttons, shared by the index and battle pages (spec 12, detail 21). */}}
+<fieldset>
+    <legend class="form-label fs-6 mb-2">Your starter</legend>
+    <div class="btn-group w-100" role="group">
+        {{range .Starters}}
+        <input type="radio" class="btn-check" name="starter" id="starter-{{.Slug}}" value="{{.Slug}}" autocomplete="off"{{if .Checked}} checked{{end}}>
+        <label class="btn btn-outline-primary" for="starter-{{.Slug}}">{{.Label}}</label>
+        {{end}}
+    </div>
+</fieldset>

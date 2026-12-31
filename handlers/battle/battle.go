@@ -4,6 +4,7 @@ package battle
 
 import (
 	"errors"
+	"net/url"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -14,6 +15,7 @@ import (
 
 	"app/models"
 	"app/support/pokeapi"
+	prepdata "app/support/prep"
 )
 
 // partySize is the number of opponent rows on the form (spec 10, decision 3).
@@ -25,6 +27,10 @@ type battleQuery struct {
 	Version string    `json:"version"`
 	P       []*string `json:"p"`
 	L       []*string `json:"l"`
+	// Prep and Starter open a game prep battle's roster (spec 12,
+	// detail 24).
+	Prep    string `json:"prep"`
+	Starter string `json:"starter"`
 }
 
 // rowView is one opponent row of the form.
@@ -67,6 +73,12 @@ type battlePage struct {
 	NotConsidered []memberLink
 	// NoPicks says the team has nobody to pick from (spec 10, detail 24).
 	NoPicks string
+	// Prep, Starter and Roster name the game prep battle the party came
+	// from (spec 12, detail 24); empty without one.
+	Prep    string
+	Starter string
+	Roster  string
+	PrepURL string
 }
 
 // opponentRow is a valid row, loaded from PokeAPI.
@@ -74,6 +86,10 @@ type opponentRow struct {
 	pokemon pokeapi.Pokemon
 	damage  pokeapi.DamageRelations
 	level   int
+	// moves are the game prep roster's checked-in moves, used instead of
+	// inferred ones; nil when the row isn't the roster's (spec 12,
+	// detail 24).
+	moves []string
 }
 
 // Index shows the party form and, once a party is entered, one card per
@@ -101,6 +117,8 @@ func Index(r *web.Request) *web.Response {
 		Versions: choice.Versions(version),
 		Modeled:  pokeapi.DamageModeled(version),
 	}
+
+	roster := prepRoster(version, &query, &page)
 
 	var opponents []opponentRow
 	for i := range partySize {
@@ -142,7 +160,11 @@ func Index(r *web.Request) *web.Response {
 		if page.Rows[i].LevelError != "" {
 			continue
 		}
-		opponents = append(opponents, opponentRow{pokemon: pokemon, damage: damage, level: level})
+		opponent := opponentRow{pokemon: pokemon, damage: damage, level: level}
+		if i < len(roster) && strings.EqualFold(row.Name, roster[i].Pokemon) && level == roster[i].Level {
+			opponent.moves = roster[i].Moves
+		}
+		opponents = append(opponents, opponent)
 	}
 
 	if page.Error != "" || len(opponents) == 0 {
@@ -210,7 +232,11 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 	for _, row := range opponents {
 		view := opponentCard(row)
 		if len(team) > 0 {
-			moves, err := pokeapi.LoadMoves(r, pokeapi.BaseURL(), group, pokeapi.InferMoves(row.pokemon.Learnsets[group], row.level))
+			names := row.moves
+			if names == nil {
+				names = pokeapi.InferMoves(row.pokemon.Learnsets[group], row.level)
+			}
+			moves, err := pokeapi.LoadMoves(r, pokeapi.BaseURL(), group, names)
 			if err != nil {
 				return err
 			}
@@ -268,6 +294,51 @@ func typePicks(r *web.Request, members []models.TeamPokemon, opponents []opponen
 	}
 
 	return nil
+}
+
+// prepRoster reads the prep parameter: on a game with prep data it returns
+// the battle's roster for the starter, and fills an empty party from it
+// (spec 12, detail 24). An unknown prep value is ignored.
+func prepRoster(version string, query *battleQuery, page *battlePage) []prepdata.Member {
+	game, ok := prepdata.Builtin.ForVersion(version)
+	if !ok {
+		return nil
+	}
+	battle, _, ok := game.Find(strings.TrimSpace(query.Prep))
+	if !ok {
+		return nil
+	}
+	starter, _ := game.Starter(query.Starter)
+	roster := battle.Team(starter.Type)
+	if len(roster) > partySize {
+		roster = roster[:partySize]
+	}
+
+	page.Prep, page.Starter, page.Roster = battle.Slug, starter.Slug, battle.Name
+	page.PrepURL = "/prep/" + battle.Slug + "?" + prepQuery(version, starter.Slug)
+
+	for i := range partySize {
+		if strings.TrimSpace(at(query.P, i)) != "" {
+			return roster
+		}
+	}
+	query.P, query.L = nil, nil
+	for _, member := range roster {
+		name, level := pokeapi.Capitalize(member.Pokemon), strconv.Itoa(member.Level)
+		query.P = append(query.P, &name)
+		query.L = append(query.L, &level)
+	}
+
+	return roster
+}
+
+func prepQuery(version, starter string) string {
+	query := url.Values{"version": {version}}
+	if starter != "" {
+		query.Set("starter", starter)
+	}
+
+	return query.Encode()
 }
 
 func opponentCard(row opponentRow) opponentView {
