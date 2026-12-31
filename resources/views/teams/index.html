@@ -63,7 +63,7 @@
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4 align-items-start">
     {{range $i, $member := .Members}}
     <div class="col">
-        <article class="card">
+        <article class="card" id="member-{{.Slug}}">
             <div class="card-body p-4 d-flex align-items-center gap-3">
                 {{if .Sprites}}
                 <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
@@ -71,7 +71,27 @@
                 </div>
                 {{end}}
                 <div class="flex-grow-1 min-w-0">
+                    {{if $.Editable}}
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h3 class="h5 card-title mb-0">{{.Name}}</h3>
+                        {{if .LevelSet}}
+                        <span class="text-body-secondary">Lv {{.Level}}</span>
+                        <form method="POST" action="/teams/{{.Slug}}/level">
+                            {{csrfField}}
+                            <input type="hidden" name="version" value="{{$.Version}}">
+                            {{if ge .Level 100}}
+                            <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up {{.Name}}" disabled><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                            {{else}}
+                            <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up {{.Name}}" data-bs-toggle="tooltip" data-bs-title="Level up {{.Name}}"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                            {{end}}
+                        </form>
+                        {{else}}
+                        <a href="/teams/{{.Slug}}/edit?version={{$.Version}}" class="btn btn-sm btn-link">Set level</a>
+                        {{end}}
+                    </div>
+                    {{else}}
                     <h3 class="h5 card-title mb-2">{{.Name}}</h3>
+                    {{end}}
                     <div class="d-flex flex-wrap gap-1">
                         {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
                     </div>

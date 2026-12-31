@@ -17,7 +17,14 @@ type memorialView struct {
 	Title       string
 	Notes       string
 	EnshrinedAt string
-	Members     []string
+	Members     []memorialMember
+}
+
+// memorialMember is a memorial's member with its stored level, or 0 when
+// none (spec 13, detail 13).
+type memorialMember struct {
+	Name  string
+	Level int
 }
 
 type indexPage struct {
@@ -86,7 +93,11 @@ func Index(r *web.Request) *web.Response {
 			view.EnshrinedAt = memorial.EnshrinedAt.Format("2006-01-02")
 		}
 		for _, member := range members {
-			view.Members = append(view.Members, member.Name)
+			entry := memorialMember{Name: member.Name}
+			if member.Level != nil {
+				entry.Level = *member.Level
+			}
+			view.Members = append(view.Members, entry)
 		}
 		page.Memorials = append(page.Memorials, view)
 	}

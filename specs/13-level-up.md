@@ -21,7 +21,7 @@ During a run, team members level up all the time. Today, changing a level means 
 
 ## Details (proposed by the agent, accepted with the spec 2026-12-31)
 
-9. **Route.** `POST /teams/{name}/level`, named `teams.level`, with a form field `version`. It needs sign-in and a CSRF token, and lives in a new `handlers/teamlevels` package, like `/teams/{name}/evolution` in `handlers/teamevolutions`. `{name}` identifies the member of the user's active team for that game (names are unique within a team, spec 01), and matches the stored name exactly, as the evolution and edit handlers do: names are stored as lowercase PokeAPI slugs, and the card's form posts that slug (CodeRabbit, PR #47).
+9. **Route.** `POST /teams/{name}/level`, named `teams.level`, with a form field `version`. It needs sign-in and a CSRF token, and lives in a new `handlers/teamlevels` package, like `/teams/{name}/evolution` in `handlers/teamevolutions`. `{name}` identifies the member of the user's active team for that game (names are unique within a team, spec 01), and matches the stored name exactly, as the evolution and edit handlers do: names are stored as lowercase PokeAPI slugs, and the card's form posts that slug (CodeRabbit, PR #47). Clarification: Teams stores each name as the PokeAPI slug with its first letter capitalized (`Piplup`, `Mr-mime`), so the card's id, form action and "Set level" link use the stored name exactly as stored (agent decision, PR #52).
 10. **What it does.** It runs one conditional update, `level = level + 1` where the row is the member's, `level` is not null and `level < 100`, so two quick taps make two levels and never pass 100. It makes no PokeAPI call.
 11. **Refusals.** Each one changes nothing:
     - an unknown version redirects to `/teams` with "Unknown game version.";
@@ -52,14 +52,14 @@ Out of scope:
 
 ## Acceptance
 
-- [ ] On a BDSP team, a member with a level shows "Lv N" and a +1 button on its card. Pressing it saves N+1 and lands on `/teams?version=<game>#member-<name>` with "Lv N+1" shown and no status alert.
-- [ ] A member with no level shows a "Set level" link to its edit page and no +1. Posting +1 for it redirects to the edit page with "Set a level first." and saves nothing.
-- [ ] At Lv 100 the button is disabled, and a posted +1 leaves the level at 100 with "<Name> is already Lv 100."
-- [ ] A +1 changes only the level: nature and moves are unchanged.
-- [ ] Teams cards in games without damage rules show no level and no button, and a posted +1 there is refused with spec 10's message.
-- [ ] A user can't level another user's member or a memorial's member: the request is refused and nothing changes.
-- [ ] Hall of Fame shows "<Name> Lv N" for memorial members with a level and just the name otherwise, with no button.
-- [ ] The card and Hall of Fame changes pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11).
+- [x] On a BDSP team, a member with a level shows "Lv N" and a +1 button on its card. Pressing it saves N+1 and lands on `/teams?version=<game>#member-<name>` with "Lv N+1" shown and no status alert. (PR #52)
+- [x] A member with no level shows a "Set level" link to its edit page and no +1. Posting +1 for it redirects to the edit page with "Set a level first." and saves nothing. (PR #52)
+- [x] At Lv 100 the button is disabled, and a posted +1 leaves the level at 100 with "<Name> is already Lv 100." (PR #52)
+- [x] A +1 changes only the level: nature and moves are unchanged. (PR #52)
+- [x] Teams cards in games without damage rules show no level and no button, and a posted +1 there is refused with spec 10's message. (PR #52)
+- [x] A user can't level another user's member or a memorial's member: the request is refused and nothing changes. (PR #52)
+- [x] Hall of Fame shows "<Name> Lv N" for memorial members with a level and just the name otherwise, with no button. (PR #52)
+- [x] The card and Hall of Fame changes pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11). (PR #52: no stand-in hits; screenshots from `pr-screenshots/pr-52/`)
 
 ## Go test checks (`go test ./...`)
 
