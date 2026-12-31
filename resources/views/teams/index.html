@@ -94,7 +94,19 @@
                 </div>
             </div>
             {{end}}
-            <div class="card-footer bg-transparent d-flex justify-content-end px-4 py-3">
+            <div class="card-footer bg-transparent d-flex justify-content-end gap-2 px-4 py-3">
+                {{if .Evolutions}}
+                <div class="dropdown">
+                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" aria-label="Evolve" data-bs-toggle="dropdown" aria-expanded="false" data-bs-title="Evolve"><i class="bi bi-stars" aria-hidden="true"></i></button>
+                    <form method="POST" action="/teams/{{.Name}}/evolution" class="dropdown-menu dropdown-menu-end">
+                        {{csrfField}}
+                        <input type="hidden" name="version" value="{{$.Version}}">
+                        {{range .Evolutions}}
+                        <button type="submit" class="dropdown-item" name="into" value="{{.Value}}">{{.Name}}{{if .Hint}} <span class="small text-body-secondary">· {{.Hint}}</span>{{end}}</button>
+                        {{end}}
+                    </form>
+                </div>
+                {{end}}
                 <button type="button" class="btn btn-sm btn-danger" aria-label="Remove" data-bs-toggle="modal" data-bs-target="#remove-member-{{$i}}" data-bs-title="Remove"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </div>
         </article>

@@ -15,6 +15,7 @@ import (
 	"app/handlers/sessions"
 	"app/handlers/sociallogin"
 	"app/handlers/teamenshrines"
+	"app/handlers/teamevolutions"
 	"app/handlers/teams"
 	"app/handlers/welcome"
 )
@@ -42,6 +43,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	signedIn.Post("/teams", teams.Store).Name("teams.store")
 	signedIn.Delete("/teams/{name}", teams.Destroy).Name("teams.destroy")
 	signedIn.Post("/teams/enshrine", teamenshrines.Store).Name("teams.enshrine")
+	signedIn.Post("/teams/{name}/evolution", teamevolutions.Store).Name("teams.evolve")
 	signedIn.Get("/hall-of-fame", halloffame.Index).Name("hall-of-fame.index")
 	signedIn.Get("/games", games.Index).Name("games.index")
 	signedIn.Put("/games", games.Update).Name("games.update")

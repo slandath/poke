@@ -40,11 +40,17 @@ type Pokemon struct {
 	Name    string
 	Types   []string
 	Sprites string
+	// Species and IsDefault place the Pokemon in its evolution chain: the
+	// species slug, and whether this is the species' default form (spec 09).
+	Species   string
+	IsDefault bool
 }
 
 type pokemonPayload struct {
-	Name  string `json:"name"`
-	Types []struct {
+	Name      string   `json:"name"`
+	IsDefault bool     `json:"is_default"`
+	Species   namedRef `json:"species"`
+	Types     []struct {
 		Slot int `json:"slot"`
 		Type struct {
 			Name string `json:"name"`
@@ -72,12 +78,16 @@ type cachedLookup struct {
 	Damage  DamageRelations
 }
 
+// pokemonCacheKey is versioned: v2 added Species and IsDefault (spec 09), so
+// entries cached before that are never read back without them.
+const pokemonCacheKey = "pokeapi:pokemon:v2:"
+
 // LookupCached fetches a Pokemon through the cache so repeat views and
 // recommendations don't refetch PokeAPI.
 func LookupCached(ctx context.Context, baseURL, name string) (Pokemon, DamageRelations, error) {
 	query := strings.ToLower(strings.TrimSpace(name))
 
-	cached, err := cache.Remember(ctx, "pokeapi:pokemon:"+query, cacheTTL,
+	cached, err := cache.Remember(ctx, pokemonCacheKey+query, cacheTTL,
 		func(ctx context.Context) (cachedLookup, error) {
 			pokemon, damage, err := Lookup(ctx, baseURL, query)
 			if err != nil {
@@ -135,7 +145,13 @@ func Lookup(ctx context.Context, baseURL, name string) (Pokemon, DamageRelations
 		return Pokemon{}, DamageRelations{}, err
 	}
 
-	return Pokemon{Name: Capitalize(payload.Name), Types: types, Sprites: sprites}, damage, nil
+	return Pokemon{
+		Name:      Capitalize(payload.Name),
+		Types:     types,
+		Sprites:   sprites,
+		Species:   payload.Species.Name,
+		IsDefault: payload.IsDefault,
+	}, damage, nil
 }
 
 func damageForTypes(ctx context.Context, baseURL string, types []string) (DamageRelations, error) {

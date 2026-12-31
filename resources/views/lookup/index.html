@@ -85,6 +85,22 @@
                         {{end}}
                     </section>
                 </div>
+                {{if $.Family}}
+                <section class="mt-4 text-start" aria-labelledby="evolution-heading">
+                    <h3 id="evolution-heading" class="h6 text-uppercase text-body-secondary mb-2">Evolution</h3>
+                    {{if gt (len $.Family) 1}}
+                    <div class="list-group">
+                        {{range $.Family}}
+                        <a href="/lookup?name={{.Value}}&amp;version={{$.Version}}" class="list-group-item list-group-item-action{{if .Current}} active{{end}}"{{if .Current}} aria-current="true"{{end}}>
+                            <span class="fw-semibold">{{.Name}}</span>{{if .From}} <span class="small{{if not .Current}} text-body-secondary{{end}}">from {{.From}}{{if .Hint}} · {{.Hint}}{{end}}</span>{{end}}
+                        </a>
+                        {{end}}
+                    </div>
+                    {{else}}
+                    <p class="text-body-secondary mb-0">Doesn't evolve in {{gameVersion $.Version}}.</p>
+                    {{end}}
+                </section>
+                {{end}}
             </div>
         </div>
     </div>

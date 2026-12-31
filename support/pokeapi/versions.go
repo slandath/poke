@@ -171,3 +171,103 @@ var GameGenerations = []GameGeneration{
 	{Name: "Generation VIII", Versions: []string{"sword", "shield", "the-isle-of-armor-sword", "the-isle-of-armor-shield", "the-crown-tundra-sword", "the-crown-tundra-shield", "brilliant-diamond", "shining-pearl", "legends-arceus"}},
 	{Name: "Generation IX", Versions: []string{"scarlet", "violet", "the-teal-mask-scarlet", "the-teal-mask-violet", "the-indigo-disk-scarlet", "the-indigo-disk-violet", "legends-za", "mega-dimension", "champions"}},
 }
+
+// VersionGeneration returns a version's generation number (1 for Generation I),
+// or 0 for a slug outside GameGenerations.
+func VersionGeneration(version string) int {
+	for i, generation := range GameGenerations {
+		if slices.Contains(generation.Versions, version) {
+			return i + 1
+		}
+	}
+
+	return 0
+}
+
+// VersionGroups maps every slug in GameVersions to its PokeAPI version group
+// (static snapshot of /version-group, 2026-12-31). Evolution details are keyed
+// by version group, so hints pick the team's own game first (spec 09).
+var VersionGroups = map[string]string{
+	"red":                      "red-blue",
+	"blue":                     "red-blue",
+	"yellow":                   "yellow",
+	"red-japan":                "red-green-japan",
+	"green-japan":              "red-green-japan",
+	"blue-japan":               "blue-japan",
+	"gold":                     "gold-silver",
+	"silver":                   "gold-silver",
+	"crystal":                  "crystal",
+	"ruby":                     "ruby-sapphire",
+	"sapphire":                 "ruby-sapphire",
+	"emerald":                  "emerald",
+	"firered":                  "firered-leafgreen",
+	"leafgreen":                "firered-leafgreen",
+	"colosseum":                "colosseum",
+	"xd":                       "xd",
+	"diamond":                  "diamond-pearl",
+	"pearl":                    "diamond-pearl",
+	"platinum":                 "platinum",
+	"heartgold":                "heartgold-soulsilver",
+	"soulsilver":               "heartgold-soulsilver",
+	"black":                    "black-white",
+	"white":                    "black-white",
+	"black-2":                  "black-2-white-2",
+	"white-2":                  "black-2-white-2",
+	"x":                        "x-y",
+	"y":                        "x-y",
+	"omega-ruby":               "omega-ruby-alpha-sapphire",
+	"alpha-sapphire":           "omega-ruby-alpha-sapphire",
+	"sun":                      "sun-moon",
+	"moon":                     "sun-moon",
+	"ultra-sun":                "ultra-sun-ultra-moon",
+	"ultra-moon":               "ultra-sun-ultra-moon",
+	"lets-go-pikachu":          "lets-go-pikachu-lets-go-eevee",
+	"lets-go-eevee":            "lets-go-pikachu-lets-go-eevee",
+	"sword":                    "sword-shield",
+	"shield":                   "sword-shield",
+	"the-isle-of-armor-sword":  "the-isle-of-armor",
+	"the-isle-of-armor-shield": "the-isle-of-armor",
+	"the-crown-tundra-sword":   "the-crown-tundra",
+	"the-crown-tundra-shield":  "the-crown-tundra",
+	"brilliant-diamond":        "brilliant-diamond-shining-pearl",
+	"shining-pearl":            "brilliant-diamond-shining-pearl",
+	"legends-arceus":           "legends-arceus",
+	"scarlet":                  "scarlet-violet",
+	"violet":                   "scarlet-violet",
+	"the-teal-mask-scarlet":    "the-teal-mask",
+	"the-teal-mask-violet":     "the-teal-mask",
+	"the-indigo-disk-scarlet":  "the-indigo-disk",
+	"the-indigo-disk-violet":   "the-indigo-disk",
+	"legends-za":               "legends-za",
+	"mega-dimension":           "mega-dimension",
+	"champions":                "champions",
+}
+
+// VersionGroupGenerations maps each PokeAPI version group to its generation
+// number (static snapshot, 2026-12-31).
+var VersionGroupGenerations = map[string]int{
+	"red-blue": 1, "yellow": 1, "red-green-japan": 1, "blue-japan": 1,
+	"gold-silver": 2, "crystal": 2,
+	"ruby-sapphire": 3, "emerald": 3, "firered-leafgreen": 3, "colosseum": 3, "xd": 3,
+	"diamond-pearl": 4, "platinum": 4, "heartgold-soulsilver": 4,
+	"black-white": 5, "black-2-white-2": 5,
+	"x-y": 6, "omega-ruby-alpha-sapphire": 6,
+	"sun-moon": 7, "ultra-sun-ultra-moon": 7, "lets-go-pikachu-lets-go-eevee": 7,
+	"sword-shield": 8, "the-isle-of-armor": 8, "the-crown-tundra": 8, "brilliant-diamond-shining-pearl": 8, "legends-arceus": 8,
+	"scarlet-violet": 9, "the-teal-mask": 9, "the-indigo-disk": 9, "legends-za": 9, "mega-dimension": 9, "champions": 9,
+}
+
+// VersionGroupRegions maps each PokeAPI version group to the regions it is set
+// in (static snapshot, 2026-12-31). Regional evolutions, such as Cubone into
+// Alolan Marowak, apply only in games set in that region.
+var VersionGroupRegions = map[string][]string{
+	"red-blue": {"kanto"}, "yellow": {"kanto"}, "red-green-japan": {"kanto"}, "blue-japan": {"kanto"},
+	"gold-silver": {"kanto", "johto"}, "crystal": {"kanto", "johto"},
+	"ruby-sapphire": {"hoenn"}, "emerald": {"hoenn"}, "firered-leafgreen": {"kanto"}, "colosseum": {"orre"}, "xd": {"orre"},
+	"diamond-pearl": {"sinnoh"}, "platinum": {"sinnoh"}, "heartgold-soulsilver": {"kanto", "johto"},
+	"black-white": {"unova"}, "black-2-white-2": {"unova"},
+	"x-y": {"kalos"}, "omega-ruby-alpha-sapphire": {"hoenn"},
+	"sun-moon": {"alola"}, "ultra-sun-ultra-moon": {"alola"}, "lets-go-pikachu-lets-go-eevee": {"kanto"},
+	"sword-shield": {"galar"}, "the-isle-of-armor": {"galar"}, "the-crown-tundra": {"galar"}, "brilliant-diamond-shining-pearl": {"sinnoh"}, "legends-arceus": {"hisui"},
+	"scarlet-violet": {"paldea"}, "the-teal-mask": {"paldea"}, "the-indigo-disk": {"paldea"}, "legends-za": {"kalos"}, "mega-dimension": {"kalos"}, "champions": {},
+}
