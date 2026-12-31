@@ -38,7 +38,7 @@ func TestThemeChoicesSitInTheDrawer(t *testing.T) {
 		res.AssertDontSee(`id="bd-theme"`)
 		res.AssertDontSee(`theme-toggle`)
 		res.AssertSeeInOrder(
-			`<a class="navbar-brand fw-semibold" href="/">Poke</a>`,
+			`<a class="navbar-brand d-flex align-items-center py-0" href="/"><img src="/img/logo.svg" alt="Poke" width="36" height="36"></a>`,
 			`class="navbar-toggler"`,
 			`<div class="offcanvas offcanvas-end" tabindex="-1" id="navDrawer"`,
 			`<p class="text-body-secondary small mb-2" id="theme-label">Theme</p>`,
@@ -47,6 +47,23 @@ func TestThemeChoicesSitInTheDrawer(t *testing.T) {
 			`<button type="button" class="btn btn-outline-primary" data-bs-theme-value="dark" aria-pressed="false"><i class="bi bi-moon-stars-fill me-1" aria-hidden="true"></i>Dark</button>`,
 			`<button type="button" class="btn btn-outline-primary" data-bs-theme-value="auto" aria-pressed="true"><i class="bi bi-circle-half me-1" aria-hidden="true"></i>Auto</button>`,
 		)
+	}
+}
+
+// The navbar brand is the Poke ball logo, named "Poke" for screen readers, and
+// the same artwork is the favicon (spec 05, owner request 2026-12-30).
+func TestBrandIsTheLogoAndTheFaviconMatches(t *testing.T) {
+	client := tests.New(t)
+
+	res := client.Get("/login").AssertOK()
+	res.AssertSee(`<a class="navbar-brand d-flex align-items-center py-0" href="/"><img src="/img/logo.svg" alt="Poke" width="36" height="36"></a>`)
+	res.AssertDontSee(`<a class="navbar-brand fw-semibold" href="/">Poke</a>`)
+	res.AssertSee(`<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">`)
+	res.AssertSee(`<link rel="icon" href="/img/logo.svg" type="image/svg+xml">`)
+	res.AssertSee(`<link rel="apple-touch-icon" href="/apple-touch-icon.png">`)
+
+	for _, path := range []string{"/img/logo.svg", "/favicon.ico", "/apple-touch-icon.png"} {
+		client.Get(path).AssertOK()
 	}
 }
 

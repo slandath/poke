@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Poke">
+  <title>Poke</title>
+  <!-- Rim and band: Bootstrap's dark (#212529). -->
+  <circle cx="32" cy="32" r="30" fill="#212529"/>
+  <!-- Top half: Bootstrap's danger red (#dc3545), above the band. -->
+  <path d="M6.17 29A26 26 0 0 1 57.83 29Z" fill="#dc3545"/>
+  <!-- Bottom half: Bootstrap's light (#f8f9fa), below the band. -->
+  <path d="M6.17 35A26 26 0 0 0 57.83 35Z" fill="#f8f9fa"/>
+  <!-- Highlight on the red half. -->
+  <path d="M14 23A20 20 0 0 1 27 11.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Center button. -->
+  <circle cx="32" cy="32" r="10" fill="#212529"/>
+  <circle cx="32" cy="32" r="6.5" fill="#f8f9fa"/>
+  <circle cx="32" cy="32" r="3.5" fill="none" stroke="#dee2e6" stroke-width="1.5"/>
+</svg>
