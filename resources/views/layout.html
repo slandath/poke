@@ -4,6 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{block "title" .}}Poke{{end}}</title>
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+        <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
         <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
         <link rel="stylesheet" href="/css/app.css">
@@ -13,7 +16,7 @@
     <body>
         <nav class="navbar bg-body-tertiary" aria-label="Main">
             <div class="container">
-                <a class="navbar-brand fw-semibold" href="/">Poke</a>
+                <a class="navbar-brand d-flex align-items-center py-0" href="/"><img src="/img/logo.svg" alt="Poke" width="36" height="36"></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Toggle navigation menu" data-bs-title="Toggle navigation menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
