@@ -13,6 +13,7 @@ import (
 	"app/handlers/guides"
 	"app/handlers/halloffame"
 	"app/handlers/lookup"
+	"app/handlers/prep"
 	"app/handlers/sessions"
 	"app/handlers/sociallogin"
 	"app/handlers/teamenshrines"
@@ -38,6 +39,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	signedIn.Get("/", welcome.Show)
 	signedIn.Get("/lookup", lookup.Index).Name("lookup.index")
 	signedIn.Get("/battle", battle.Index).Name("battle.index")
+	signedIn.Get("/prep", prep.Index).Name("prep.index")
+	signedIn.Get("/prep/{battle}", prep.Show).Name("prep.show")
 	signedIn.Get("/guides", guides.Index).Name("guides.index")
 	signedIn.Get("/guides/{guide}", guides.Show).Name("guides.show")
 	signedIn.Get("/guides/{guide}/{page...}", guides.ShowPage).Name("guides.page")

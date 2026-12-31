@@ -23,6 +23,8 @@ func TestGuestIsRedirectedToLogin(t *testing.T) {
 		"/guides/firered/walkthrough/first-badge",
 		"/teams",
 		"/hall-of-fame",
+		"/prep",
+		"/prep/roark",
 	} {
 		t.Run(path, func(t *testing.T) {
 			client.Get(path).AssertRedirect("/login")
