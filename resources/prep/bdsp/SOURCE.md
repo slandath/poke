@@ -22,3 +22,4 @@ Game prep (spec 12) reads the two files in this folder:
 
 1. **Added Barry's Route 201 battle** (`b0`), the first battle of the story: his starter alone at Lv 5, the one strong against yours, with the same moves as his Lv 9 starter on Route 203. Upstream starts at Route 203. Battle line added to `routes.txt` as the first battle.
 2. **Saturn's first battle is at Lake Valor** (`sat1`). Upstream has "Vallor Cavern" in `league.txt` and "Valor Cavern" in `routes.txt`; both now say "Lake Valor".
+3. **Mars & Jupiter is a double battle** (`mnj`): added `==double:true` under its header, the flag line other `nuzlocke.data` league files already use for double battles.

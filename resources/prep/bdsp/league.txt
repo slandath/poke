@@ -88,6 +88,7 @@ bronzor|38|extrasensory,gyro-ball,confuse-ray,payback|levitate
 toxicroak|40|brick-break,thief,toxic,mud-slap|dry-skin
 
 --mnj|Mars & Jupiter||/leaders/dp-mars-jupiter#Spear Pillar
+==double:true
 bronzor|41|gyro-ball,confuse-ray,payback,reflect|levitate
 bronzor|41|confuse-ray,payback,light-screen,extrasensory|levitate
 purugly|45|dig,body-slam,aerial-ace,u-turn|thick-fat|sitrus-berry
