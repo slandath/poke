@@ -73,11 +73,11 @@ Native elements aren't banned. A real `<button>`, `<a>`, `<table>` and `<form>` 
 1. Scan the diff for stand-ins:
 
    ```sh
-   git add -N resources/views public/css public/js
-   git diff origin/main -- resources/views public/css public/js | grep -nE '^\+.*(<details|<summary|alert\(|confirm\(|prompt\(|<script|style=|[[:space:]]on[a-z]+=|addEventListener|classList|\.hidden)'
+   git ls-files --others --exclude-standard -- resources/views public/css public/js | xargs -r git add -N --
+   git diff origin/main -- resources/views public/css public/js | grep -nE '^\+.*(<details|<summary|alert\(|confirm\(|prompt\(|<script|style=|\.style\.|[[:space:]]on[a-z]+=|addEventListener|classList|\.hidden)'
    ```
 
-   `git add -N` records new files without staging their content, so files you haven't added yet still show up in the diff. The pattern also catches inline handlers such as `onchange=`, `onsubmit=` and `onclick=`.
+   The first line marks only untracked files with `git add -N`, which records that they exist without staging their content. Files you haven't added yet then show up in the diff. Deleted and renamed files stay as they were. The pattern also catches inline handlers (`onchange=`, `onsubmit=`, `onclick=`) and style assignments in JavaScript (`el.style.display = …`).
 
 2. In the PR body, add a **Bootstrap components** section. List each UI element you added or changed and the component it uses, or "plain HTML because …". Every hit from step 1 needs a line.
 3. For every new script, the list says what it does and why CSS or a Bootstrap component couldn't. A script that only changes how something looks (inline styles, class toggles for hover, visibility or layout) should be CSS instead (rule 3). One that re-creates a component should be that component (rule 4).
