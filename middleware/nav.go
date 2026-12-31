@@ -18,6 +18,8 @@ func ShareNav(r *web.Request, next web.Next) *web.Response {
 		nav = "hall-of-fame"
 	case strings.HasPrefix(r.URL.Path, "/lookup"):
 		nav = "lookup"
+	case strings.HasPrefix(r.URL.Path, "/battle"):
+		nav = "battle"
 	case strings.HasPrefix(r.URL.Path, "/guides"):
 		nav = "guides"
 	case strings.HasPrefix(r.URL.Path, "/games"):

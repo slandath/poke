@@ -131,7 +131,10 @@ func evolutionViews(r *web.Request, pokemon pokeapi.Pokemon, version string) []e
 }
 
 type indexPage struct {
-	Version     string
+	Version string
+	// Editable shows each member's Edit button: battle data is used only in
+	// games with damage rules (spec 10, detail 19).
+	Editable    bool
 	Generations []pokeapi.GameGeneration
 	GamesChosen bool
 	Members     []memberView
@@ -168,7 +171,12 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	page := indexPage{Version: version, Generations: choice.Generations(version), GamesChosen: choice.Chosen}
+	page := indexPage{
+		Version:     version,
+		Editable:    pokeapi.DamageModeled(version),
+		Generations: choice.Generations(version),
+		GamesChosen: choice.Chosen,
+	}
 	for _, member := range members {
 		pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), member.Name)
 		if err != nil {

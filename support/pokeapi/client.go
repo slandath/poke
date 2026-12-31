@@ -44,6 +44,10 @@ type Pokemon struct {
 	// species slug, and whether this is the species' default form (spec 09).
 	Species   string
 	IsDefault bool
+	// Stats are the base stats, and Learnsets the moves it learns in each
+	// version group that has damage rules, by any method (spec 10, detail 21).
+	Stats     BaseStats
+	Learnsets map[string][]LearnedMove
 }
 
 type pokemonPayload struct {
@@ -59,6 +63,19 @@ type pokemonPayload struct {
 	Sprites struct {
 		FrontDefault *string `json:"front_default"`
 	} `json:"sprites"`
+	Stats []struct {
+		BaseStat int      `json:"base_stat"`
+		Stat     namedRef `json:"stat"`
+	} `json:"stats"`
+	Moves []struct {
+		Move                namedRef `json:"move"`
+		VersionGroupDetails []struct {
+			LevelLearnedAt  int      `json:"level_learned_at"`
+			MoveLearnMethod namedRef `json:"move_learn_method"`
+			Order           *int     `json:"order"`
+			VersionGroup    namedRef `json:"version_group"`
+		} `json:"version_group_details"`
+	} `json:"moves"`
 }
 
 type typePayload struct {
@@ -78,9 +95,10 @@ type cachedLookup struct {
 	Damage  DamageRelations
 }
 
-// pokemonCacheKey is versioned: v2 added Species and IsDefault (spec 09), so
-// entries cached before that are never read back without them.
-const pokemonCacheKey = "pokeapi:pokemon:v2:"
+// pokemonCacheKey is versioned: v2 added Species and IsDefault (spec 09), and
+// v3 added Stats and Learnsets (spec 10), so entries cached before that are
+// never read back without them.
+const pokemonCacheKey = "pokeapi:pokemon:v3:"
 
 // LookupCached fetches a Pokemon through the cache so repeat views and
 // recommendations don't refetch PokeAPI.
@@ -151,7 +169,57 @@ func Lookup(ctx context.Context, baseURL, name string) (Pokemon, DamageRelations
 		Sprites:   sprites,
 		Species:   payload.Species.Name,
 		IsDefault: payload.IsDefault,
+		Stats:     baseStats(payload),
+		Learnsets: learnsets(payload),
 	}, damage, nil
+}
+
+func baseStats(payload pokemonPayload) BaseStats {
+	var stats BaseStats
+	for _, stat := range payload.Stats {
+		switch stat.Stat.Name {
+		case "hp":
+			stats.HP = stat.BaseStat
+		case "attack":
+			stats.Attack = stat.BaseStat
+		case "defense":
+			stats.Defense = stat.BaseStat
+		case "special-attack":
+			stats.SpAttack = stat.BaseStat
+		case "special-defense":
+			stats.SpDefense = stat.BaseStat
+		case "speed":
+			stats.Speed = stat.BaseStat
+		}
+	}
+
+	return stats
+}
+
+// learnsets keeps only the version groups with damage rules, so the cached
+// entry stays small.
+func learnsets(payload pokemonPayload) map[string][]LearnedMove {
+	out := map[string][]LearnedMove{}
+	for _, move := range payload.Moves {
+		for _, detail := range move.VersionGroupDetails {
+			group := detail.VersionGroup.Name
+			if !damageVersionGroups[group] {
+				continue
+			}
+			order := 0
+			if detail.Order != nil {
+				order = *detail.Order
+			}
+			out[group] = append(out[group], LearnedMove{
+				Move:   move.Move.Name,
+				Method: detail.MoveLearnMethod.Name,
+				Level:  detail.LevelLearnedAt,
+				Order:  order,
+			})
+		}
+	}
+
+	return out
 }
 
 func damageForTypes(ctx context.Context, baseURL string, types []string) (DamageRelations, error) {

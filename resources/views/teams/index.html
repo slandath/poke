@@ -95,6 +95,9 @@
             </div>
             {{end}}
             <div class="card-footer bg-transparent d-flex justify-content-end gap-2 px-4 py-3">
+                {{if $.Editable}}
+                <a href="/teams/{{.Name}}/edit?version={{$.Version}}" class="btn btn-sm btn-outline-secondary" aria-label="Edit" data-bs-toggle="tooltip" data-bs-title="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                {{end}}
                 {{if .Evolutions}}
                 <div class="dropdown">
                     <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" aria-label="Evolve" data-bs-toggle="dropdown" aria-expanded="false" data-bs-title="Evolve"><i class="bi bi-stars" aria-hidden="true"></i></button>

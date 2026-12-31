@@ -1,0 +1,81 @@
+{{template "layout" .}}
+
+{{define "title"}}Edit {{.Name}} · {{gameVersion .Version}} team · Poke{{end}}
+
+{{define "content"}}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/teams?version={{.Version}}">{{gameVersion .Version}} team</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit {{.Name}}</li>
+    </ol>
+</nav>
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    {{if .Sprites}}
+    <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
+        <img src="{{.Sprites}}" alt="">
+    </div>
+    {{end}}
+    <div>
+        <h1 class="h2 mb-1">Edit {{.Name}}</h1>
+        <div class="d-flex flex-wrap gap-1">
+            {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
+        </div>
+    </div>
+</div>
+
+<p class="text-body-secondary">Battle Companion uses the level, nature and moves to work out damage. It considers this Pokémon once it has a level and at least one move.</p>
+
+{{if .NotInGame}}
+<div class="alert alert-warning" role="status">{{.Name}} has no moves in {{gameVersion .Version}}, so there are no moves to pick.</div>
+{{end}}
+
+<form method="POST" action="/teams/{{.Name}}?version={{.Version}}" class="card card-body mb-4">
+    {{csrfField}}
+    {{methodField "PUT"}}
+    <div class="row g-3">
+        <div class="col-12 col-sm-4 col-lg-3">
+            <label for="level" class="form-label">Level</label>
+            {{with error "level"}}
+            <input id="level" name="level" type="number" class="form-control is-invalid" value="{{old "level" $.Level}}" min="1" max="100" required aria-invalid="true" aria-describedby="level-feedback">
+            <div id="level-feedback" class="invalid-feedback">{{.}}</div>
+            {{else}}
+            <input id="level" name="level" type="number" class="form-control" value="{{old "level" .Level}}" min="1" max="100" required>
+            {{end}}
+        </div>
+        <div class="col-12 col-sm-8 col-lg-5">
+            <label for="nature" class="form-label">Nature</label>
+            <select id="nature" name="nature" class="form-select{{if error "nature"}} is-invalid{{end}}"{{if error "nature"}} aria-invalid="true" aria-describedby="nature-feedback"{{end}}>
+                <option value="">Not set (neutral)</option>
+                {{range .Natures}}
+                <option value="{{.Value}}"{{if selected "nature" .Value $.Nature}} selected{{end}}>{{.Label}}</option>
+                {{end}}
+            </select>
+            {{with error "nature"}}<div id="nature-feedback" class="invalid-feedback">{{.}}</div>{{end}}
+        </div>
+    </div>
+    <fieldset class="mt-4">
+        <legend class="h6">Moves</legend>
+        <div class="row g-3">
+            {{range $.Slots}}
+            {{$field := .Field}}
+            {{$current := .Current}}
+            <div class="col-12 col-md-6">
+                <label for="{{$field}}" class="form-label">Move {{.Number}}</label>
+                <select id="{{$field}}" name="{{$field}}" class="form-select{{if error $field}} is-invalid{{end}}"{{if error $field}} aria-invalid="true" aria-describedby="{{$field}}-feedback"{{end}}>
+                    <option value="">None</option>
+                    {{range $.Options}}
+                    <option value="{{.Value}}"{{if selected $field .Value $current}} selected{{end}}>{{.Label}}</option>
+                    {{end}}
+                </select>
+                {{with error $field}}<div id="{{$field}}-feedback" class="invalid-feedback">{{.}}</div>{{end}}
+            </div>
+            {{end}}
+        </div>
+    </fieldset>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-floppy me-2" aria-hidden="true"></i>Save</button>
+        <a href="/teams?version={{.Version}}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+{{end}}
