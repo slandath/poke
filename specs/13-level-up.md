@@ -1,6 +1,6 @@
 # 13 — Level up
 
-**Status:** Accepted (2026-12-31, owner: "Accepted, not queued", answered in the agent session and recorded on this spec's PR). It was written from the owner's interview answers the same day. Decisions 1–8 are the owner's answers. Details 9–15 are the agent's proposals and come with the acceptance. Active since 2026-12-31 (owner: "go ahead and queue up spec 13. Once spec 12 is done, go ahead and ship spec 13", in the agent session, recorded on the activation PR).
+**Status:** Accepted (2026-12-31, owner: "Accepted, not queued", answered in the agent session and recorded on this spec's PR). It was written from the owner's interview answers the same day. Decisions 1–8 are the owner's answers. Details 9–15 are the agent's proposals and come with the acceptance. Activated 2026-12-31 (owner: "go ahead and queue up spec 13. Once spec 12 is done, go ahead and ship spec 13", in the agent session, recorded on the activation PR). Complete: every acceptance box was checked in PR #52.
 **Stack:** stock Laravel Go: one new route in a new `handlers/teamlevels` package, server-rendered views; Bootstrap 5.3 components (spec 05, `bootstrap-ui` skill). No migration: it uses spec 10's `team_pokemon.level` column.
 **Supersedes:** nothing. **Amends spec 10:** Teams cards now show each member's level (spec 10 stored it but only showed it on the edit page). The edit page (spec 10 decision 19) is still where a level is first set or corrected.
 
