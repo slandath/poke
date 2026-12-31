@@ -20,4 +20,4 @@ Game prep (spec 12) reads the two files in this folder:
 
 ## Local changes
 
-None yet.
+1. **Added Barry's Route 201 battle** (`b0`), the first battle of the story: his starter alone at Lv 5, the one strong against yours, with the same moves as his Lv 9 starter on Route 203. Upstream starts at Route 203. Battle line added to `routes.txt` as the first battle.

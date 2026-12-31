@@ -1,6 +1,7 @@
 Starter|piplup,chimchar,turtwig
 Twinleaf Town|psyduck,golduck,magikarp,gyarados
 Route 201|starly,bidoof,doduo,nidoran-female,nidoran-male
+--Route 201|b0|rival|Barry
 Lake Verity|starly,bidoof,psyduck,golduck,magikarp,gyarados,surskit,wobbuffet
 Route 202|starly,bidoof,kricketot,shinx,zigzagoon,sentret
 Route 203|zubat,abra,starly,bidoof,kricketot,shinx,psyduck,golduck,magikarp,gyarados,cubone,ralts,kirlia

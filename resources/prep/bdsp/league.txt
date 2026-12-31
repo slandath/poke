@@ -1,5 +1,10 @@
 # Rival
 
+--b0|Barry||/leaders/dp-barry#Route 201
+chimchar|5|scratch,leer|blaze||grass
+piplup|5|pound,growl|torrent||fire
+turtwig|5|tackle,withdraw|overgrow||water
+
 --b1|Barry||/leaders/dp-barry#Route 203
 starly|7|tackle,quick-attack,growl|keen-eye
 chimchar|9|scratch,leer|blaze||grass
