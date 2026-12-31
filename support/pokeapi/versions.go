@@ -150,3 +150,24 @@ func NormalizeVersion(input string) string {
 
 	return slug
 }
+
+// GameGeneration is a display group of version slugs for the game picker.
+type GameGeneration struct {
+	Name     string
+	Versions []string
+}
+
+// GameGenerations groups every slug in GameVersions by generation, oldest
+// first, for the Teams game picker (spec 05). Display only: validation still
+// uses GameVersions.
+var GameGenerations = []GameGeneration{
+	{Name: "Generation I", Versions: []string{"red", "blue", "yellow", "red-japan", "green-japan", "blue-japan"}},
+	{Name: "Generation II", Versions: []string{"gold", "silver", "crystal"}},
+	{Name: "Generation III", Versions: []string{"ruby", "sapphire", "emerald", "firered", "leafgreen", "colosseum", "xd"}},
+	{Name: "Generation IV", Versions: []string{"diamond", "pearl", "platinum", "heartgold", "soulsilver"}},
+	{Name: "Generation V", Versions: []string{"black", "white", "black-2", "white-2"}},
+	{Name: "Generation VI", Versions: []string{"x", "y", "omega-ruby", "alpha-sapphire"}},
+	{Name: "Generation VII", Versions: []string{"sun", "moon", "ultra-sun", "ultra-moon", "lets-go-pikachu", "lets-go-eevee"}},
+	{Name: "Generation VIII", Versions: []string{"sword", "shield", "the-isle-of-armor-sword", "the-isle-of-armor-shield", "the-crown-tundra-sword", "the-crown-tundra-shield", "brilliant-diamond", "shining-pearl", "legends-arceus"}},
+	{Name: "Generation IX", Versions: []string{"scarlet", "violet", "the-teal-mask-scarlet", "the-teal-mask-violet", "the-indigo-disk-scarlet", "the-indigo-disk-violet", "legends-za", "mega-dimension", "champions"}},
+}

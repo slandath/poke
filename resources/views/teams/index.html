@@ -3,26 +3,23 @@
 {{define "title"}}{{gameVersion .Version}} team · Poke{{end}}
 
 {{define "content"}}
-<div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
     <h1 class="h2 mb-0">Team</h1>
-    <span class="text-body-secondary">{{gameVersion .Version}}</span>
-</div>
-
-<form method="GET" action="/teams" class="mb-4">
-    <div class="row g-2 align-items-end">
-        <div class="col-auto">
-            <label for="version" class="form-label">Game</label>
-            <select id="version" name="version" class="form-select">
-                {{range .Versions}}
-                <option value="{{.}}"{{if eq . $.Version}} selected{{end}}>{{gameVersion .}}</option>
-                {{end}}
-            </select>
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-outline-primary" aria-label="Switch game" data-bs-toggle="tooltip" data-bs-title="Switch game"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
-        </div>
+    <div class="dropdown">
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="game-picker" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-controller me-1" aria-hidden="true"></i><span class="visually-hidden">Game: </span>{{gameVersion .Version}}
+        </button>
+        <ul class="dropdown-menu game-picker-menu" aria-labelledby="game-picker">
+            {{range $g, $generation := .Generations}}
+            {{if $g}}<li><hr class="dropdown-divider"></li>{{end}}
+            <li><h6 class="dropdown-header">{{$generation.Name}}</h6></li>
+            {{range $generation.Versions}}
+            <li><a class="dropdown-item{{if eq . $.Version}} active{{end}}" href="/teams?version={{.}}"{{if eq . $.Version}} aria-current="true"{{end}}>{{gameVersion .}}</a></li>
+            {{end}}
+            {{end}}
+        </ul>
     </div>
-</form>
+</div>
 
 <section class="card mb-4">
     <div class="card-body">
@@ -52,47 +49,50 @@
 
 <h2 class="h4">Roster</h2>
 {{if .Members}}
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4 align-items-start">
     {{range $i, $member := .Members}}
     <div class="col">
-        <article class="card h-100">
-            <div class="card-body d-flex gap-3">
+        <article class="card">
+            <div class="card-body p-4 d-flex align-items-center gap-3">
                 {{if .Sprites}}
-                <div class="pokemon-sprite pokemon-sprite-sm align-self-start rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
+                <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
                     <img src="{{.Sprites}}" alt="">
                 </div>
                 {{end}}
                 <div class="flex-grow-1 min-w-0">
-                    <h3 class="h5 card-title d-flex flex-wrap align-items-center gap-2 mb-2">
-                        {{.Name}}
-                        <span class="d-inline-flex flex-wrap gap-1">
-                            {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
-                        </span>
-                    </h3>
-                    {{if .Unavailable}}
-                    <p class="text-body-secondary small mb-0">Details unavailable.</p>
-                    {{else}}
-                    <button class="btn btn-link btn-sm p-0 text-decoration-none matchups-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#matchups-{{$i}}" aria-expanded="false" aria-controls="matchups-{{$i}}">Match-ups <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
-                    <div class="collapse" id="matchups-{{$i}}">
-                        <div class="small mt-2">
-                            <p class="mb-1">
-                                <span class="text-body-secondary">Weak:</span>
-                                {{if .DoubleDamageFrom}}{{range $type := .DoubleDamageFrom}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span> {{end}}{{else}}<span class="text-body-secondary">None</span>{{end}}
-                            </p>
-                            <p class="mb-1">
-                                <span class="text-body-secondary">Resistant:</span>
-                                {{if .HalfDamageFrom}}{{range $type := .HalfDamageFrom}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span> {{end}}{{else}}<span class="text-body-secondary">None</span>{{end}}
-                            </p>
-                            <p class="mb-0">
-                                <span class="text-body-secondary">Immune:</span>
-                                {{if .NoDamageFrom}}{{range $type := .NoDamageFrom}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span> {{end}}{{else}}<span class="text-body-secondary">None</span>{{end}}
-                            </p>
-                        </div>
+                    <h3 class="h5 card-title mb-2">{{.Name}}</h3>
+                    <div class="d-flex flex-wrap gap-1">
+                        {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
                     </div>
-                    {{end}}
+                    {{if .Unavailable}}<p class="text-body-secondary small mt-2 mb-0">Details unavailable.</p>{{end}}
                 </div>
             </div>
-            <div class="card-footer bg-transparent d-flex justify-content-end">
+            {{if not .Unavailable}}
+            <div class="accordion accordion-flush border-top">
+                <div class="accordion-item">
+                    <h4 class="accordion-header">
+                        <button class="accordion-button collapsed px-4" type="button" data-bs-toggle="collapse" data-bs-target="#matchups-{{$i}}" aria-expanded="false" aria-controls="matchups-{{$i}}">Match-ups</button>
+                    </h4>
+                    <div id="matchups-{{$i}}" class="accordion-collapse collapse">
+                        <ul class="list-group list-group-flush border-top">
+                            <li class="list-group-item px-4 py-3">
+                                <div class="small fw-semibold text-body-secondary mb-2">Weak</div>
+                                <div class="d-flex flex-wrap gap-1">{{if .DoubleDamageFrom}}{{range $type := .DoubleDamageFrom}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}{{else}}<span class="small text-body-secondary">None</span>{{end}}</div>
+                            </li>
+                            <li class="list-group-item px-4 py-3">
+                                <div class="small fw-semibold text-body-secondary mb-2">Resistant</div>
+                                <div class="d-flex flex-wrap gap-1">{{if .HalfDamageFrom}}{{range $type := .HalfDamageFrom}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}{{else}}<span class="small text-body-secondary">None</span>{{end}}</div>
+                            </li>
+                            <li class="list-group-item px-4 py-3">
+                                <div class="small fw-semibold text-body-secondary mb-2">Immune</div>
+                                <div class="d-flex flex-wrap gap-1">{{if .NoDamageFrom}}{{range $type := .NoDamageFrom}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}{{else}}<span class="small text-body-secondary">None</span>{{end}}</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+            <div class="card-footer bg-transparent d-flex justify-content-end px-4 py-3">
                 <button type="button" class="btn btn-sm btn-danger" aria-label="Remove" data-bs-toggle="modal" data-bs-target="#remove-member-{{$i}}" data-bs-title="Remove"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </div>
         </article>

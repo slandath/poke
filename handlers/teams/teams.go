@@ -102,10 +102,10 @@ type memberView struct {
 }
 
 type indexPage struct {
-	Version  string
-	Versions []string
-	Members  []memberView
-	Error    string
+	Version     string
+	Generations []pokeapi.GameGeneration
+	Members     []memberView
+	Error       string
 }
 
 func Index(r *web.Request) *web.Response {
@@ -133,7 +133,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	page := indexPage{Version: version, Versions: pokeapi.GameVersions}
+	page := indexPage{Version: version, Generations: pokeapi.GameGenerations}
 	for _, member := range members {
 		pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), member.Name)
 		if err != nil {
