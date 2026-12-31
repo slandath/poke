@@ -84,7 +84,7 @@ Out of scope:
 - [x] On the edit page, a user sets level, nature and up to 4 moves and saves; the values show on the next visit. A move outside the learnset or a duplicate move fails validation and saves nothing. Another user can't edit or see someone else's member. (PR #42)
 - [x] The migration only adds nullable columns; existing members keep working on Teams, Lookup and the Hall of Fame. (PR #42)
 - [x] PokeAPI failures and rate limits show a user message and never a 500; repeated move lookups are served from the cache. (PR #42)
-- [ ] Both pages pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11).
+- [x] Both pages pass the `bootstrap-ui` component check, with light and dark screenshots at phone and desktop widths (spec 07, decision 11). (PR #42: light and dark screenshots at 390px and 1280px in `pr-screenshots/pr-42/`, posted before merge)
 
 ## Go test checks (`go test ./...`)
 
