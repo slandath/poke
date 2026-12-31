@@ -84,7 +84,7 @@ Out of scope:
 
 ## Acceptance
 
-- [ ] The data PR lands with the upstream files in one commit and each fix in its own commit, and the owner records approval of the data on that PR before it merges.
+- [x] The data PR lands with the upstream files in one commit and each fix in its own commit, and the owner records approval of the data on that PR before it merges. (PR #49: upstream files unchanged in the first commit, each fix in its own commit; the owner's approval, given in the agent session, was recorded on the PR before it merged)
 - [x] `/prep` and every `/prep/{battle}` are signed-in only: a guest gets a 302 to `/login`. The nav shows "Prep" next to Battle. (PR #50: login-wall and nav tests)
 - [x] On Brilliant Diamond and on Shining Pearl, `/prep` lists every battle in story order with its kind badge, location and level target (Roark: Lv 14). (PR #50)
 - [x] `/prep/roark` shows Geodude, Onix and Cranidos with their levels, sprites, type badges, moves (type, category, power) and type match-ups. (PR #50)
