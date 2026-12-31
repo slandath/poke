@@ -91,7 +91,14 @@ func memberNames(r *web.Request, teamID int64) ([]string, *web.Response) {
 }
 
 type memberView struct {
-	Name             string
+	Name string
+	// Slug is the stored name, which the card's id and forms use
+	// (spec 13, details 9 and 12).
+	Slug string
+	// Level is the stored level; LevelSet is false when there is none
+	// (spec 13, decisions 1 and 4).
+	Level            int
+	LevelSet         bool
 	Types            []string
 	Sprites          string
 	DoubleDamageFrom []string
@@ -188,21 +195,30 @@ func Index(r *web.Request) *web.Response {
 		if err != nil {
 			// Keep the member listed so it can still be removed.
 			page.Error = pokemonUnavailableMessage(err)
-			page.Members = append(page.Members, memberView{Name: member.Name, Unavailable: true})
+			page.Members = append(page.Members, withLevel(memberView{Name: member.Name, Slug: member.Name, Unavailable: true}, member))
 			continue
 		}
-		page.Members = append(page.Members, memberView{
+		page.Members = append(page.Members, withLevel(memberView{
 			Name:             pokemon.Name,
+			Slug:             member.Name,
 			Types:            pokemon.Types,
 			Sprites:          pokemon.Sprites,
 			DoubleDamageFrom: damage.DoubleDamageFrom,
 			HalfDamageFrom:   damage.HalfDamageFrom,
 			NoDamageFrom:     damage.NoDamageFrom,
 			Evolutions:       evolutionViews(r, pokemon, version),
-		})
+		}, member))
 	}
 
 	return web.View("teams.index", page)
+}
+
+func withLevel(view memberView, member models.TeamPokemon) memberView {
+	if member.Level != nil {
+		view.Level, view.LevelSet = *member.Level, true
+	}
+
+	return view
 }
 
 type addForm struct {
