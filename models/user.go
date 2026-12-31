@@ -18,8 +18,11 @@ type User struct {
 	RememberToken   *string          `json:"-"`
 	Provider        *social.Provider `json:"provider"`
 	ProviderID      *string          `json:"-"`
-	CreatedAt       time.Time        `json:"created_at"`
-	UpdatedAt       time.Time        `json:"updated_at"`
+	// CurrentVersion is the game the user is playing now, a PokeAPI version
+	// slug, or nil when unset (spec 11, detail 12).
+	CurrentVersion *string   `json:"current_version"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 var _ auth.Authenticatable = User{}

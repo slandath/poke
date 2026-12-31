@@ -13,4 +13,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000000_create_social_accounts_table", Run: createSocialAccountsTable},
 	{Name: "2026_12_30_000000_create_user_games_table", Run: createUserGamesTable},
 	{Name: "2026_12_31_000000_add_battle_data_to_team_pokemon_table", Run: addBattleDataToTeamPokemonTable},
+	{Name: "2026_12_31_000001_add_current_version_to_users_table", Run: addCurrentVersionToUsersTable},
 }

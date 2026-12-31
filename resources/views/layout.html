@@ -17,6 +17,14 @@
         <nav class="navbar bg-body-tertiary" aria-label="Main">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center py-0" href="/"><img src="/img/logo.svg" alt="Poke" width="36" height="36"></a>
+                {{with shared "currentGame"}}
+                <div class="dropdown d-none d-md-block ms-auto me-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="current-game-bar" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-controller me-1" aria-hidden="true"></i><span class="visually-hidden">Current game: </span>{{if .Version}}{{gameVersion .Version}}{{else}}Choose a game{{end}}
+                    </button>
+                    {{template "current-game-menu" .}}
+                </div>
+                {{end}}
                 <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Toggle navigation menu" data-bs-title="Toggle navigation menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -39,6 +47,14 @@
                         </ul>
                         {{with user}}
                         <p class="text-body-secondary small mt-3 mb-2">Signed in as {{.Name}}</p>
+                        {{with shared "currentGame"}}
+                        <div class="dropdown d-md-none mb-2">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100" type="button" id="current-game-drawer" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-controller me-1" aria-hidden="true"></i><span class="visually-hidden">Current game: </span>{{if .Version}}{{gameVersion .Version}}{{else}}Choose a game{{end}}
+                            </button>
+                            {{template "current-game-menu" .}}
+                        </div>
+                        {{end}}
                         <a class="btn btn-outline-secondary w-100 mb-2{{if eq (shared "nav") "games"}} active{{end}}" href="/games"{{if eq (shared "nav") "games"}} aria-current="page"{{end}}><i class="bi bi-controller me-2" aria-hidden="true"></i>My games</a>
                         {{range shared "connect"}}
                         <a class="btn btn-outline-secondary w-100 mb-2" href="/auth/{{.Provider}}/redirect"><i class="bi bi-{{.Provider}} me-2" aria-hidden="true"></i>Connect {{.Label}}</a>
@@ -84,3 +100,37 @@
         </main>
     </body>
 </html>
+
+{{/* The current game dropdown's menu, shared by the bar and drawer copies (spec 11, detail 16). */}}
+{{define "current-game-menu"}}
+<div class="dropdown-menu dropdown-menu-end game-picker-menu">
+    <form method="POST" action="/games/current">
+        {{csrfField}}
+        {{methodField "PUT"}}
+        {{range $g, $generation := .Generations}}
+        {{if $g}}<hr class="dropdown-divider">{{end}}
+        <h6 class="dropdown-header">{{$generation.Name}}</h6>
+        {{range $generation.Versions}}
+        {{if eq . $.Version}}
+        <button type="submit" class="dropdown-item active d-flex justify-content-between align-items-center" name="version" value="{{.}}" aria-current="true">{{gameVersion .}}<i class="bi bi-check2 ms-2" aria-hidden="true"></i></button>
+        {{else}}
+        <button type="submit" class="dropdown-item" name="version" value="{{.}}">{{gameVersion .}}</button>
+        {{end}}
+        {{end}}
+        {{end}}
+    </form>
+    <hr class="dropdown-divider">
+    {{if .Version}}
+    <a class="dropdown-item" href="/teams?version={{.Version}}"><i class="bi bi-people me-2" aria-hidden="true"></i>Go to team</a>
+    {{with .Guide}}<a class="dropdown-item" href="{{.}}"><i class="bi bi-book me-2" aria-hidden="true"></i>Guide</a>{{end}}
+    {{end}}
+    <a class="dropdown-item" href="/games"><i class="bi bi-gear me-2" aria-hidden="true"></i>{{if .Chosen}}Edit my games…{{else}}Choose my games…{{end}}</a>
+    {{if .Version}}
+    <form method="POST" action="/games/current">
+        {{csrfField}}
+        {{methodField "DELETE"}}
+        <button type="submit" class="dropdown-item"><i class="bi bi-x-circle me-2" aria-hidden="true"></i>Clear current game</button>
+    </form>
+    {{end}}
+</div>
+{{end}}

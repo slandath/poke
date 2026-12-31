@@ -44,9 +44,11 @@ func OwnedVersions(ctx context.Context, userID int64) ([]string, error) {
 }
 
 // SetOwnedVersions replaces the user's owned versions. An empty list clears
-// the choice, so the user sees every game again.
-func SetOwnedVersions(ctx context.Context, userID int64, versions []string) error {
-	return db.Transaction(ctx, func(ctx context.Context) error {
+// the choice, so the user sees every game again. A non-empty list that leaves
+// out the current game clears it in the same transaction, and cleared reports
+// that (spec 11, decision 7 and detail 15).
+func SetOwnedVersions(ctx context.Context, userID int64, versions []string) (cleared bool, err error) {
+	err = db.Transaction(ctx, func(ctx context.Context) error {
 		if _, err := model.Query[UserGame]().WhereEq("user_id", userID).Delete(ctx); err != nil {
 			return err
 		}
@@ -58,9 +60,44 @@ func SetOwnedVersions(ctx context.Context, userID int64, versions []string) erro
 		for _, version := range versions {
 			rows = append(rows, UserGame{UserID: userID, Version: version})
 		}
+		if err := model.CreateMany(ctx, rows); err != nil {
+			return err
+		}
 
-		return model.CreateMany(ctx, rows)
+		current, err := storedCurrentVersion(ctx, userID)
+		if err != nil || current == "" || slices.Contains(versions, current) {
+			return err
+		}
+		cleared = true
+
+		return SetCurrentVersion(ctx, userID, "")
 	})
+
+	return cleared, err
+}
+
+// SetCurrentVersion stores the user's current game; "" clears it. Callers
+// check CanBeCurrent first.
+func SetCurrentVersion(ctx context.Context, userID int64, version string) error {
+	var value *string
+	if version != "" {
+		value = &version
+	}
+	_, err := model.Query[User]().WhereEq("id", userID).Update(ctx, db.Values{"current_version": value})
+
+	return err
+}
+
+func storedCurrentVersion(ctx context.Context, userID int64) (string, error) {
+	user, err := model.Query[User]().WhereEq("id", userID).First(ctx)
+	if err != nil {
+		return "", err
+	}
+	if user.CurrentVersion == nil {
+		return "", nil
+	}
+
+	return *user.CurrentVersion, nil
 }
 
 // playedVersions returns the versions where the user has a non-empty active
@@ -85,6 +122,10 @@ type GameChoice struct {
 	// First is the first owned version in generation order, or "" when the
 	// user hasn't chosen.
 	First string
+	// Current is the user's current game, or "" when unset. A stored value
+	// that is no longer allowlisted or owned counts as unset (spec 11,
+	// detail 12).
+	Current string
 }
 
 // GameChoices works out which games the user's pickers list (spec 08,
@@ -94,8 +135,15 @@ func GameChoices(ctx context.Context, userID int64) (GameChoice, error) {
 	if err != nil {
 		return GameChoice{}, err
 	}
+	current, err := storedCurrentVersion(ctx, userID)
+	if err != nil {
+		return GameChoice{}, err
+	}
 	if len(owned) == 0 {
-		return GameChoice{Visible: pokeapi.GameVersions}, nil
+		choice := GameChoice{Visible: pokeapi.GameVersions}
+		choice.Current = choice.validCurrent(current)
+
+		return choice, nil
 	}
 
 	played, err := playedVersions(ctx, userID)
@@ -116,13 +164,61 @@ func GameChoices(ctx context.Context, userID int64) (GameChoice, error) {
 			}
 		}
 	}
+	choice.Current = choice.validCurrent(current)
 
 	return choice, nil
 }
 
-// DefaultVersion is the game a page opens on without ?version=: red, unless
-// the user owns games and red isn't one of them (spec 08, decision 8).
+func (c GameChoice) validCurrent(version string) string {
+	if version == "" || !c.CanBeCurrent(version) {
+		return ""
+	}
+
+	return version
+}
+
+// CanBeCurrent reports whether version may be the user's current game: an
+// allowlisted game the user owns, where a user who hasn't chosen owns every
+// game (spec 11, decision 5).
+func (c GameChoice) CanBeCurrent(version string) bool {
+	if pokeapi.NormalizeVersion(version) != version {
+		return false
+	}
+
+	return !c.Chosen || slices.Contains(c.Owned, version)
+}
+
+// CurrentChoices returns the games that may be current, grouped by
+// generation: the owned games, or every game when the user hasn't chosen
+// (spec 11, decision 8).
+func (c GameChoice) CurrentChoices() []pokeapi.GameGeneration {
+	if !c.Chosen {
+		return pokeapi.GameGenerations
+	}
+
+	var groups []pokeapi.GameGeneration
+	for _, generation := range pokeapi.GameGenerations {
+		group := pokeapi.GameGeneration{Name: generation.Name}
+		for _, version := range generation.Versions {
+			if slices.Contains(c.Owned, version) {
+				group.Versions = append(group.Versions, version)
+			}
+		}
+		if len(group.Versions) > 0 {
+			groups = append(groups, group)
+		}
+	}
+
+	return groups
+}
+
+// DefaultVersion is the game a page opens on without ?version=: the current
+// game when one is set (spec 11, detail 14), otherwise red, unless the user
+// owns games and red isn't one of them (spec 08, decision 8).
 func (c GameChoice) DefaultVersion() string {
+	if c.Current != "" {
+		return c.Current
+	}
 	if !c.Chosen || slices.Contains(c.Owned, pokeapi.DefaultGameVersion) {
 		return pokeapi.DefaultGameVersion
 	}

@@ -184,3 +184,20 @@ func builtinGuides() []Guide {
 		},
 	}
 }
+
+// versionGuides maps each game version to the slug of the guide that covers
+// it (spec 11, detail 17).
+var versionGuides = map[string]string{
+	"firered":   "firered",
+	"leafgreen": "firered",
+}
+
+// GuideForVersion returns the guide URL for a game version, or "" when no
+// guide covers it.
+func GuideForVersion(version string) string {
+	if slug, ok := versionGuides[version]; ok {
+		return "/guides/" + slug
+	}
+
+	return ""
+}
