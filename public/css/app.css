@@ -1,14 +1,4 @@
 
-/* Bootstrap docs color-mode toggler: show the check icon on the active option. */
-.theme-toggle .dropdown-menu .active .bi {
-    display: block !important;
-}
-
-/* Keep the theme toggle's tooltip from covering its open menu. */
-body:has(.theme-toggle .dropdown-menu.show) .theme-tooltip {
-    display: none;
-}
-
 /* Pokemon type badges: Bootstrap .badge with a per-type color pair. */
 .badge[class*='type-'] {
     background-color: var(--type-bg, var(--bs-secondary));
@@ -98,8 +88,8 @@ body:has(.theme-toggle .dropdown-menu.show) .theme-tooltip {
     overflow-wrap: anywhere;
 }
 
-/* Sticky on desktop. Not .sticky-lg-top: its z-index (1020) would cover the navbar's
-   theme menu (dropdowns are 1000) where the two overlap. */
+/* Sticky on desktop. Not .sticky-lg-top: its z-index (1020) would sit above dropdown
+   menus (1000) where the two overlap. */
 @media (min-width: 992px) {
     .guide-sidebar {
         position: sticky;
