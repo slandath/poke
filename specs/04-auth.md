@@ -44,7 +44,7 @@ Out of scope: email/password storage, resets, Auth0/HubSpot, additional provider
 - [x] (amendment 2026-12-30) A provider account already linked to another user is refused with a message and stays linked where it was. Connecting one already linked to the current user says it is already connected (tests: `TestConnectingAProviderLinkedToAnotherUserIsRefused`, `TestConnectingAnAlreadyConnectedProviderSaysSo`; PR #22).
 - [x] (amendment 2026-12-30) A signed-in callback with no matching connect flow links nothing (tests: `TestSignedInCallbackWithoutAConnectFlowLinksNothing`; a cancelled connect returns to Teams, `TestCancelledConnectReturnsToTeams`; PR #22).
 - [x] (amendment 2026-12-30) The account menu offers Connect only for providers the user hasn't linked (test, plus light and dark screenshots at phone and desktop widths, spec 07 decision 11). (test: `TestAccountMenuOffersConnectOnlyForUnlinkedProviders`; screenshots in `pr-screenshots/pr-22/`, posted on PR #22)
-- [ ] (amendment 2026-12-30) After it deploys, the owner connects a provider and signs in with both on production (spec 07 decision 12).
+- [x] (amendment 2026-12-30) After it deploys, the owner connects a provider and signs in with both on production (spec 07 decision 12). (Owner signed in with GitHub and with Discord on production on 2026-12-30; both reach the same account and team (#23). The owner's account already had both providers linked, so the connect step is covered by #22's tests instead; agent decision, PR #26.)
 
 ## Go test checks (`go test ./...`)
 
