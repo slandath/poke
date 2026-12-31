@@ -2,7 +2,7 @@
 
 This file points to the spec that governs the current task. Workers read this file first.
 
-- Active: none (since 2026-12-31). Spec 11 (Current game) is complete: every acceptance box was checked in PR #45. Spec 12 (Game Prep) is accepted but not active and not in the queue. The queue is empty, so no new work starts until the owner points this file at a spec. Spec 07's two open boxes are still ticked as real PRs prove them.
+- Active: none (since 2026-12-31). Spec 11 (Current game) is complete: every acceptance box was checked in PR #45. Spec 12 (Game Prep) is accepted but not active and not in the queue. Spec 13 (Level up) is accepted but not active and not in the queue. The queue is empty, so no new work starts until the owner points this file at a spec. Spec 07's two open boxes are still ticked as real PRs prove them.
 - Queue, in order (next first): empty. Spec 06 is implemented (2026-12-24).
 - If the queue is empty when the active spec's boxes are all checked, the agent sets the Active line to `none` instead, in its own PR as the switch rule below says, then stops: no spec governs, and no new work starts until the owner points this file at a spec.
 - Interview record: Final `project.md` in the session workspace governs all four specs; on conflict, the active spec wins for its own scope.
