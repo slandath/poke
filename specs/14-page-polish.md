@@ -1,6 +1,6 @@
 # 14 — Page polish: Teams, navbar, Pokédex, Battle, Prep, drawer
 
-**Status:** Accepted and activated (2026-12-31, owner: "Accept and activate", answered in the agent session and recorded on this spec's PR). It was written from the owner's interview answers the same day. Decisions 1–30 are the owner's answers. Details 31–42 are the agent's proposals, and they're accepted along with the spec.
+**Status:** Accepted and activated (2026-12-31, owner: "Accept and activate", answered in the agent session and recorded on this spec's PR). Complete: every acceptance box was checked in PR #56. It was written from the owner's interview answers the same day. Decisions 1–30 are the owner's answers. Details 31–42 are the agent's proposals, and they're accepted along with the spec.
 **Stack:** stock Laravel Go, server-rendered views; Bootstrap 5.3 components (spec 05, `bootstrap-ui` skill). There's one route change (`/lookup` becomes `/pokedex`) and no migration.
 **Supersedes:** nothing. **Amends:** spec 02 (the page's name and route), spec 05 decisions 4, 9 and 11 (drawer layout, navbar color, the Enshrine button), spec 10 decisions 4 and 23 (the Picks card), spec 11 decisions 4, 8 and 18 (the Teams picker and button, how the nav marks the current game), spec 12 decision 23 (Prep battle page order) and spec 13 decisions 1 and 12 (where the level-up button sits, its icon, "Lv").
 
