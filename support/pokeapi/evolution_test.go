@@ -139,10 +139,10 @@ func TestNextEvolutionFollowsRegionalAndFormSpecificDetails(t *testing.T) {
 		{VersionGroup: "sun-moon", Trigger: "level-up", MinLevel: 28, TimeOfDay: "night", EvolvedForm: "marowak-alola", Region: "alola"},
 	}}
 	marowakSpecies := species("marowak", 1, "marowak-alola")
-	if got, _ := pokeapi.NextEvolution("cubone", true, cubone, marowak, marowakSpecies, "ultra-sun"); got != (pokeapi.Evolution{Name: "marowak-alola", Hint: "lvl 28, night"}) {
+	if got, _ := pokeapi.NextEvolution("cubone", true, cubone, marowak, marowakSpecies, "ultra-sun"); got != (pokeapi.Evolution{Name: "marowak-alola", Hint: "Level 28, night"}) {
 		t.Errorf("Cubone in Ultra Sun: got %+v", got)
 	}
-	if got, _ := pokeapi.NextEvolution("cubone", true, cubone, marowak, marowakSpecies, "sword"); got != (pokeapi.Evolution{Name: "marowak", Hint: "lvl 28"}) {
+	if got, _ := pokeapi.NextEvolution("cubone", true, cubone, marowak, marowakSpecies, "sword"); got != (pokeapi.Evolution{Name: "marowak", Hint: "Level 28"}) {
 		t.Errorf("Cubone in Sword: got %+v", got)
 	}
 }
@@ -152,7 +152,7 @@ func TestHintText(t *testing.T) {
 		detail pokeapi.EvolutionDetail
 		want   string
 	}{
-		{levelUp("red-blue", 16), "lvl 16"},
+		{levelUp("red-blue", 16), "Level 16"},
 		{useItem("red-blue", "water-stone"), "Water Stone"},
 		{pokeapi.EvolutionDetail{Trigger: "trade"}, "Trade"},
 		{pokeapi.EvolutionDetail{Trigger: "trade", HeldItem: "metal-coat"}, "Trade holding Metal Coat"},

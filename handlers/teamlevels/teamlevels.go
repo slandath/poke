@@ -84,10 +84,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if updated == 0 {
-		return web.Redirect(card).With("error", pokeapi.Capitalize(member.Name)+" is already lvl 100.")
+		return web.Redirect(card).With("error", pokeapi.Capitalize(member.Name)+" is already level 100.")
 	}
 
-	// The new "lvl N" on the card is the feedback: no status alert
+	// The new "(N)" on the card is the feedback: no status alert
 	// (spec 13, decision 5).
 	return web.Redirect(card)
 }

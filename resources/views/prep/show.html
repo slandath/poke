@@ -18,7 +18,7 @@
     </div>
     <p class="text-body-secondary mb-1">{{.Location}} · {{gameVersion .Version}}</p>
     {{if .Double}}<p class="small text-body-secondary mb-1">Battle Companion treats each opponent as a single battle.</p>{{end}}
-    <p class="fs-5 mb-0">Level target: <strong>lvl {{.Target}}</strong></p>
+    <p class="fs-5 mb-0">Level target: <strong>{{.Target}}</strong></p>
 </header>
 
 {{if .Starters}}
@@ -55,7 +55,7 @@
                     </div>
                     {{end}}
                     <div class="min-w-0">
-                        <h3 class="h5 mb-1">{{.Name}} <span class="text-body-secondary fw-normal">lvl {{.Level}}</span></h3>
+                        <h3 class="h5 mb-1">{{.Name}} <span class="text-body-secondary fw-normal">({{.Level}})</span></h3>
                         {{if .Types}}
                         <div class="d-flex flex-wrap gap-1">
                             {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
@@ -110,7 +110,7 @@
         {{range .Members}}
         {{if .LevelSet}}
         <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
-            <span>{{.Name}} <span class="text-body-secondary">lvl {{.Level}}</span></span>
+            <span>{{.Name}} <span class="text-body-secondary">({{.Level}})</span></span>
             {{if .Short}}<span class="badge text-bg-warning">{{.Short}} level{{if ne .Short 1}}s{{end}} short</span>{{else}}<span class="badge text-bg-success">At or above target</span>{{end}}
         </div>
         {{else}}

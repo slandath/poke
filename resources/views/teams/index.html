@@ -57,7 +57,7 @@
                     {{if $.Editable}}
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <h3 class="h5 card-title mb-0">{{.Name}}</h3>
-                        {{if .LevelSet}}<span class="text-body-secondary">lvl {{.Level}}</span>{{end}}
+                        {{if .LevelSet}}<span class="text-body-secondary">({{.Level}})</span>{{end}}
                     </div>
                     {{else}}
                     <h3 class="h5 card-title mb-2">{{.Name}}</h3>

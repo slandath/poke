@@ -99,13 +99,17 @@
                             <img src="{{.PickSprites}}" alt="">
                         </div>
                         {{end}}
-                        <p class="h5 mb-0">{{.Pick}}</p>
+                        <p class="h5 mb-1">{{.Pick}}</p>
+                        <div class="d-flex flex-wrap justify-content-center gap-1">
+                            {{range $type := .PickTypes}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
+                        </div>
                     </div>
                     {{end}}
                 </div>
                 <div class="card-body">
                     {{if .Pick}}
-                    {{if or .Move .NoSafe}}<p class="card-text mb-2">{{if .Move}}Use <strong>{{.Move}}</strong>{{end}}{{if .NoSafe}} <span class="badge text-bg-warning">No safe pick: it gets KO'd first</span>{{end}}</p>{{end}}
+                    {{if .NoSafe}}<p class="card-text mb-2"><span class="badge text-bg-warning">No safe pick: it gets KO'd first</span></p>{{end}}
+                    {{if .Move}}<p class="card-text mb-2">Use <strong>{{.Move}}</strong></p>{{end}}
                     <ul class="small text-body-secondary mb-0 ps-3">
                         {{range .Reasons}}<li>{{.}}</li>{{end}}
                     </ul>
