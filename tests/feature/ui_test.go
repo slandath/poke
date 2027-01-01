@@ -16,7 +16,9 @@ func TestLayoutRendersBootstrapNavbarWithThemeToggle(t *testing.T) {
 	client := tests.New(t)
 
 	res := client.Get("/login").AssertOK()
-	res.AssertSee(`<nav class="navbar bg-body-tertiary" aria-label="Main">`)
+	// app-navbar sets the bar's color; bg-body-tertiary's !important would
+	// override it (spec 14, detail 36).
+	res.AssertSee(`<nav class="navbar app-navbar" aria-label="Main">`)
 	res.AssertSee(`data-bs-toggle="offcanvas"`)
 	res.AssertSee(`id="navDrawer"`)
 	res.AssertSee(`data-bs-dismiss="offcanvas"`)
@@ -89,7 +91,7 @@ func TestGuestDrawerLinks(t *testing.T) {
 
 	res := client.Get("/login").AssertOK()
 	res.AssertSee(`<a class="nav-link active" href="/login" aria-current="page">Log in</a>`)
-	res.AssertDontSee(`href="/lookup"`)
+	res.AssertDontSee(`href="/pokedex"`)
 	res.AssertDontSee(`href="/guides"`)
 	res.AssertDontSee(`href="/teams"`)
 	res.AssertDontSee(`href="/hall-of-fame"`)
@@ -102,7 +104,7 @@ func TestSignedInDrawerLinksAndActivePage(t *testing.T) {
 
 	res := client.ActingAs(user).Get("/teams").AssertOK()
 	res.AssertSee(`<a class="nav-link active" href="/teams" aria-current="page">Teams</a>`)
-	res.AssertSee(`<a class="nav-link" href="/lookup">Lookup</a>`)
+	res.AssertSee(`<a class="nav-link" href="/pokedex">Pokédex</a>`)
 	res.AssertSee(`<a class="nav-link" href="/guides">Guides</a>`)
 	res.AssertSee(`<a class="nav-link" href="/hall-of-fame">Hall of Fame</a>`)
 	res.AssertSee("Signed in as ")
@@ -117,8 +119,8 @@ func TestSignedInDrawerLinksAndActivePage(t *testing.T) {
 func TestActiveNavForLookupAndGuides(t *testing.T) {
 	client := signedInClient(t)
 
-	lookup := client.Get("/lookup").AssertOK()
-	lookup.AssertSee(`<a class="nav-link active" href="/lookup" aria-current="page">Lookup</a>`)
+	pokedex := client.Get("/pokedex").AssertOK()
+	pokedex.AssertSee(`<a class="nav-link active" href="/pokedex" aria-current="page">Pokédex</a>`)
 
 	guides := client.Get("/guides").AssertOK()
 	guides.AssertSee(`<a class="nav-link active" href="/guides" aria-current="page">Guides</a>`)
@@ -137,7 +139,7 @@ func TestLookupErrorRendersAsAlert(t *testing.T) {
 	client := signedInClient(t)
 	lookupFake(client).Respond("pokeapi.co/api/v2/pokemon/missingno", httpclienttest.Status(404))
 
-	client.Get("/lookup?name=missingno").AssertOK().
+	client.Get("/pokedex?name=missingno").AssertOK().
 		AssertSee(`class="alert alert-danger" role="alert">Pokémon not found.</div>`)
 }
 
@@ -177,8 +179,11 @@ func TestTeamActionButtonsAreIconOnly(t *testing.T) {
 	res := client.ActingAs(user).Get("/teams?version=scarlet").AssertOK()
 	res.AssertSee(iconButton("btn btn-primary w-100", "Add", "bi-plus-lg"))
 	res.AssertSee(iconButton("btn btn-danger", "Remove", "bi-trash"))
-	res.AssertSee(`<button type="button" class="btn btn-primary" aria-label="Enshrine team" data-bs-toggle="modal" data-bs-target="#enshrine-dialog" data-bs-title="Enshrine team"><i class="bi bi-trophy" aria-hidden="true"></i></button>`)
+	// The Enshrine opener carries visible text and a tooltip (spec 14,
+	// decision 4); the modal's submit stays icon-only.
+	res.AssertSee(`<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#enshrine-dialog" data-bs-title="Add this roster into your Hall of Fame."><i class="bi bi-trophy me-1" aria-hidden="true"></i>Enshrine this team</button>`)
 	res.AssertSee(iconButton("btn btn-primary", "Enshrine team", "bi-trophy"))
+	res.AssertDontSee(`<h2 class="h5 card-title">Enshrine this team</h2>`)
 	res.AssertDontSee(`></i>Add</button>`)
 	res.AssertDontSee(`></i>Remove</button>`)
 	res.AssertDontSee(`></i>Enshrine team</button>`)
@@ -188,7 +193,7 @@ func TestLookupButtonIsIconOnly(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
 
-	res := client.ActingAs(user).Get("/lookup").AssertOK()
+	res := client.ActingAs(user).Get("/pokedex").AssertOK()
 	res.AssertSee(iconButton("btn btn-primary w-100", "Look up", "bi-search"))
 	res.AssertDontSee(`></i>Look up</button>`)
 }
@@ -227,7 +232,7 @@ func TestPagesHaveTheirOwnTitles(t *testing.T) {
 	signedIn := client.ActingAs(user)
 	signedIn.Get("/teams?version=firered").AssertOK().AssertSee("<title>FireRed team · Poke</title>")
 	signedIn.Get("/hall-of-fame").AssertOK().AssertSee("<title>Hall of Fame · Poke</title>")
-	signedIn.Get("/lookup").AssertOK().AssertSee("<title>Pokémon lookup · Poke</title>")
+	signedIn.Get("/pokedex").AssertOK().AssertSee("<title>Pokédex · Poke</title>")
 	signedIn.Get("/guides").AssertOK().AssertSee("<title>Game guides · Poke</title>")
 	signedIn.Get("/guides/firered/walkthrough/first-badge").AssertOK().AssertSee("<title>1. Beginnings of Your Journey and the First Badge · Pokemon FireRed &amp; LeafGreen · Poke</title>")
 }
@@ -247,7 +252,7 @@ func TestGameSelectsHaveNoInlineScript(t *testing.T) {
 	hof.AssertDontSee("onchange")
 	hof.AssertSee(iconButton("btn btn-outline-primary", "Filter", "bi-funnel"))
 
-	signedIn.Get("/lookup").AssertOK().AssertDontSee("onchange")
+	signedIn.Get("/pokedex").AssertOK().AssertDontSee("onchange")
 }
 
 func TestDeletingAMemorialConfirmsInAModal(t *testing.T) {
@@ -321,23 +326,36 @@ func TestMatchupsUseABootstrapAccordion(t *testing.T) {
 	res.AssertSee(`<img src="https://example.com/pikachu.png" alt="">`)
 }
 
-func TestTeamsGamePickerIsAGroupedDropdown(t *testing.T) {
+func TestTeamsViewOtherTeamsIsAGroupedDropup(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
+	setCurrent(t, client, user.ID, "emerald")
 
 	res := client.ActingAs(user).Get("/teams?version=firered").AssertOK()
 	res.AssertDontSee(`<select id="version"`)
-	res.AssertSee(`<button class="btn btn-outline-primary dropdown-toggle" type="button" id="game-picker" data-bs-toggle="dropdown" aria-expanded="false">`)
-	res.AssertSee(`<span class="visually-hidden">Game: </span>FireRed`)
+	res.AssertDontSee(`id="game-picker"`)
+	res.AssertSee(`<h1 class="h2 mb-0">Team</h1>
+    <span class="text-body-secondary">FireRed</span>`)
+	// At the bottom, after the roster; no game is highlighted, and the current
+	// game carries the badge (spec 14, decisions 5 and 6).
 	res.AssertSeeInOrder(
-		`<ul class="dropdown-menu game-picker-menu" aria-labelledby="game-picker">`,
+		`<h2 class="h4">Roster</h2>`,
+		`<div class="dropup">`,
+		`<button class="btn btn-outline-primary dropdown-toggle" type="button" id="other-teams" data-bs-toggle="dropdown" aria-expanded="false">`,
+		`<i class="bi bi-people me-1" aria-hidden="true"></i>View other teams`,
+		`<ul class="dropdown-menu game-picker-menu" aria-labelledby="other-teams">`,
 		`<h6 class="dropdown-header">Generation I</h6>`,
 		`<a class="dropdown-item" href="/teams?version=red">Red</a>`,
 		`<h6 class="dropdown-header">Generation III</h6>`,
-		`<a class="dropdown-item active" href="/teams?version=firered" aria-current="true">FireRed</a>`,
+		`<a class="dropdown-item" href="/teams?version=emerald">Emerald<span class="badge text-bg-secondary ms-2">Current</span></a>`,
+		`<a class="dropdown-item" href="/teams?version=firered">FireRed</a>`,
 		`<h6 class="dropdown-header">Generation IX</h6>`,
 		`<a class="dropdown-item" href="/teams?version=scarlet">Scarlet</a>`,
+		`<a class="dropdown-item" href="/games"><i class="bi bi-gear me-2" aria-hidden="true"></i>Choose my games…</a>`,
 	)
+	res.AssertDontSee(`href="/teams?version=firered" aria-current`)
+	// An empty team has no Enshrine button, but still offers other teams.
+	res.AssertDontSee("Enshrine this team")
 }
 
 func TestEmptyStatesRenderAsStatusAlerts(t *testing.T) {

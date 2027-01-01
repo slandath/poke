@@ -12,7 +12,7 @@ import (
 	"app/handlers/games"
 	"app/handlers/guides"
 	"app/handlers/halloffame"
-	"app/handlers/lookup"
+	"app/handlers/pokedex"
 	"app/handlers/prep"
 	"app/handlers/sessions"
 	"app/handlers/sociallogin"
@@ -38,7 +38,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	// A new public page is a stop-list change: it needs owner approval.
 	signedIn := route.Middleware(auth.Authenticate{})
 	signedIn.Get("/", welcome.Show)
-	signedIn.Get("/lookup", lookup.Index).Name("lookup.index")
+	signedIn.Get("/pokedex", pokedex.Index).Name("pokedex.index")
 	signedIn.Get("/battle", battle.Index).Name("battle.index")
 	signedIn.Get("/prep", prep.Index).Name("prep.index")
 	signedIn.Get("/prep/{battle}", prep.Show).Name("prep.show")

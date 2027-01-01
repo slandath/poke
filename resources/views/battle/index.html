@@ -79,23 +79,36 @@
         {{range .Opponents}}
         <div class="col">
             <article class="card h-100">
-                <div class="card-header d-flex align-items-center gap-3">
-                    {{if .Sprites}}
-                    <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
-                        <img src="{{.Sprites}}" alt="">
-                    </div>
-                    {{end}}
-                    <div class="min-w-0">
-                        <h3 class="h5 mb-1">{{.Name}}{{if .Level}} <span class="text-body-secondary fw-normal">Lv {{.Level}}</span>{{end}}</h3>
-                        <div class="d-flex flex-wrap gap-1">
+                <div class="card-header d-flex align-items-start justify-content-around gap-2 text-center">
+                    <div class="d-flex flex-column align-items-center gap-1 min-w-0">
+                        {{if .Sprites}}
+                        <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
+                            <img src="{{.Sprites}}" alt="">
+                        </div>
+                        {{end}}
+                        <h3 class="h5 mb-1">{{.Name}}</h3>
+                        <div class="d-flex flex-wrap justify-content-center gap-1">
                             {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
                         </div>
                     </div>
+                    {{if .Pick}}
+                    <span class="fw-bold align-self-center">VS</span>
+                    <div class="d-flex flex-column align-items-center gap-1 min-w-0">
+                        {{if .PickSprites}}
+                        <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
+                            <img src="{{.PickSprites}}" alt="">
+                        </div>
+                        {{end}}
+                        <p class="h5 mb-0">{{.Pick}}</p>
+                    </div>
+                    {{end}}
                 </div>
                 <div class="card-body">
                     {{if .Pick}}
-                    <p class="card-text mb-2">Send in <strong>{{.Pick}}</strong>{{if .Move}}, use <strong>{{.Move}}</strong>{{end}}{{if .NoSafe}} <span class="badge text-bg-warning">No safe pick: it gets KO'd first</span>{{end}}</p>
-                    <p class="card-text small text-body-secondary mb-0">{{.Reason}}</p>
+                    {{if or .Move .NoSafe}}<p class="card-text mb-2">{{if .Move}}Use <strong>{{.Move}}</strong>{{end}}{{if .NoSafe}} <span class="badge text-bg-warning">No safe pick: it gets KO'd first</span>{{end}}</p>{{end}}
+                    <ul class="small text-body-secondary mb-0 ps-3">
+                        {{range .Reasons}}<li>{{.}}</li>{{end}}
+                    </ul>
                     {{else}}
                     <p class="card-text text-body-secondary mb-0">No pick.</p>
                     {{end}}

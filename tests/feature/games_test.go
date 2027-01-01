@@ -28,7 +28,7 @@ func TestUsersWithNoOwnedGamesSeeEveryGame(t *testing.T) {
 	teams.AssertSee(`href="/teams?version=red-japan"`)
 	teams.AssertSee(`href="/teams?version=scarlet"`)
 	teams.AssertSee("Choose my games…")
-	signedIn.Get("/lookup").AssertOK().AssertSee(`<option value="green-japan">`)
+	signedIn.Get("/pokedex").AssertOK().AssertSee(`<option value="green-japan">`)
 	signedIn.Get("/hall-of-fame").AssertOK().AssertSee(`<option value="blue-japan">`)
 }
 
@@ -37,7 +37,7 @@ func TestMyGamesPageListsEveryGameAsAToggle(t *testing.T) {
 	user := createUser(t, client, nil)
 
 	res := client.ActingAs(user).Get("/games").AssertOK()
-	res.AssertSee("<title>My games · Poke</title>")
+	res.AssertSee("<title>My Games · Poke</title>").AssertSee(`<h1 class="h2 mb-2">My Games</h1>`)
 	res.AssertSeeInOrder(
 		`<legend class="h5">Generation I</legend>`,
 		`<input type="checkbox" class="btn-check" name="versions[]" value="red" id="game-red" autocomplete="off">`,
@@ -45,7 +45,7 @@ func TestMyGamesPageListsEveryGameAsAToggle(t *testing.T) {
 		`<legend class="h5">Generation IX</legend>`,
 		`<label class="btn btn-outline-primary" for="game-scarlet">Scarlet</label>`,
 	)
-	res.AssertSee(`href="/games" aria-current="page"><i class="bi bi-controller me-2" aria-hidden="true"></i>My games</a>`)
+	res.AssertSee(`href="/games" aria-current="page" aria-labelledby="games-label" data-bs-toggle="tooltip" data-bs-title="My Games"><i class="bi bi-controller" aria-hidden="true"></i></a>`)
 }
 
 func TestSavingOwnedGamesFiltersEveryPicker(t *testing.T) {
@@ -72,9 +72,9 @@ func TestSavingOwnedGamesFiltersEveryPicker(t *testing.T) {
 	teams.AssertDontSee(`href="/teams?version=red-japan"`)
 	teams.AssertDontSee(`<h6 class="dropdown-header">Generation I</h6>`)
 
-	lookup := signedIn.Get("/lookup").AssertOK()
-	lookup.AssertSee(`<option value="scarlet">Scarlet</option>`)
-	lookup.AssertDontSee(`<option value="green-japan">`)
+	pokedex := signedIn.Get("/pokedex").AssertOK()
+	pokedex.AssertSee(`<option value="scarlet">Scarlet</option>`)
+	pokedex.AssertDontSee(`<option value="green-japan">`)
 
 	hof := signedIn.Get("/hall-of-fame").AssertOK()
 	hof.AssertSee(`<option value="">All games</option>`)
@@ -137,13 +137,13 @@ func TestPagesOpenOnTheFirstOwnedGameWhenRedIsNotOwned(t *testing.T) {
 	signedIn.Put("/games", gamesForm("violet", "sapphire")).AssertRedirect("/games")
 
 	signedIn.Get("/teams").AssertOK().AssertSee("<title>Sapphire team · Poke</title>")
-	signedIn.Get("/lookup").AssertOK().AssertSee(`<option value="sapphire" selected>Sapphire</option>`)
+	signedIn.Get("/pokedex").AssertOK().AssertSee(`<option value="sapphire" selected>Sapphire</option>`)
 
 	// An explicit link to a game that isn't owned still works, and that game
 	// shows in the picker as the current one.
 	signedIn.Get("/teams?version=red-japan").AssertOK().
 		AssertSee("<title>Red (Japan) team · Poke</title>").
-		AssertSee(`<a class="dropdown-item active" href="/teams?version=red-japan" aria-current="true">Red (Japan)</a>`)
+		AssertSee(`<a class="dropdown-item" href="/teams?version=red-japan">Red (Japan)</a>`)
 
 	signedIn.Put("/games", gamesForm("red", "violet")).AssertRedirect("/games")
 	signedIn.Get("/teams").AssertOK().AssertSee("<title>Red team · Poke</title>")

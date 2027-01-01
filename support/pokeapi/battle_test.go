@@ -282,21 +282,21 @@ func TestPick(t *testing.T) {
 	}
 }
 
-func TestReason(t *testing.T) {
+func TestReasons(t *testing.T) {
 	d := Duel{MemberHP: 107, OpponentHP: 100,
 		Yours:  Hit{Move: "Surf", Damage: 52, Crit: 78, Hits: 2},
 		Theirs: Hit{Move: "Bite", Damage: 22, Crit: 34, Hits: 5}, YouFirst: true}
 	// Theirs round up: 22/107 = 20.6% → 21%; 34/107 = 31.8% → 32%.
-	want := "Surf: 2HKO (52% per hit, crit 78%). Their best: Bite, 21% (crit 32%). You move first."
-	if got := d.Reason(); got != want {
-		t.Fatalf("Reason = %q, want %q", got, want)
+	want := []string{"Surf: 2HKO, 52% per hit, crit 78%", "Their best: Bite, 21%, crit 32%", "You move first"}
+	if got := d.Reasons(); !slices.Equal(got, want) {
+		t.Fatalf("Reasons = %q, want %q", got, want)
 	}
 
 	d = Duel{MemberHP: 50, OpponentHP: 40,
 		Yours: Hit{Move: "Tackle", Damage: 40, Crit: 60, Hits: 1}, YourSkipped: []string{"Gyro Ball"}, TheirSkipped: []string{"Low Kick"}}
-	want = "Tackle: OHKO (100% per hit, crit 150%). Their best: no damaging move modeled. They move first. Not modeled: Gyro Ball (yours), Low Kick (theirs)."
-	if got := d.Reason(); got != want {
-		t.Fatalf("Reason = %q, want %q", got, want)
+	want = []string{"Tackle: OHKO, 100% per hit, crit 150%", "Their best: no damaging move modeled", "They move first", "Not modeled: Gyro Ball (yours), Low Kick (theirs)"}
+	if got := d.Reasons(); !slices.Equal(got, want) {
+		t.Fatalf("Reasons = %q, want %q", got, want)
 	}
 }
 

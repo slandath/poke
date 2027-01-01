@@ -72,7 +72,7 @@ func TestWithoutACurrentGamePagesKeepTodaysDefaults(t *testing.T) {
 		AssertSee(`<span class="visually-hidden">Current game: </span>Choose a game`).
 		AssertDontSee("Go to team").
 		AssertDontSee("Clear current game")
-	signedIn.Get("/lookup").AssertOK().AssertSee(`<span class="text-body-secondary">Red</span>`)
+	signedIn.Get("/pokedex").AssertOK().AssertSee(`<span class="text-body-secondary">Red</span>`)
 	signedIn.Get("/battle").AssertOK().AssertSee(`<span class="text-body-secondary">Red</span>`)
 
 	// With owned games and no current one, spec 08's first owned game still applies.
@@ -92,12 +92,12 @@ func TestSettingTheCurrentGameMakesItTheDefault(t *testing.T) {
 	signedIn.Get("/teams").AssertOK().
 		AssertSee("<title>Platinum team · Poke</title>").
 		AssertSee(`<span class="visually-hidden">Current game: </span>Platinum`)
-	signedIn.Get("/lookup").AssertOK().AssertSee(`<span class="text-body-secondary">Platinum</span>`)
+	signedIn.Get("/pokedex").AssertOK().AssertSee(`<span class="text-body-secondary">Platinum</span>`)
 	signedIn.Get("/battle").AssertOK().AssertSee(`<span class="text-body-secondary">Platinum</span>`)
 
 	// An explicit ?version= still wins and leaves the current game alone.
 	signedIn.Get("/teams?version=emerald").AssertOK().AssertSee("<title>Emerald team · Poke</title>")
-	signedIn.Get("/lookup?version=emerald").AssertOK().AssertSee(`<span class="text-body-secondary">Emerald</span>`)
+	signedIn.Get("/pokedex?version=emerald").AssertOK().AssertSee(`<span class="text-body-secondary">Emerald</span>`)
 	if got := storedCurrent(t, client, user.ID); got != "platinum" {
 		t.Fatalf("current game = %q, want platinum", got)
 	}
@@ -110,12 +110,12 @@ func TestEveryPlaceOffersTheSameSetForm(t *testing.T) {
 
 	// Navbar: one PUT form per copy, games as submit buttons.
 	res := signedIn.Get("/teams?version=emerald").AssertOK()
-	if got := strings.Count(res.Body, `<form method="POST" action="/games/current">`); got < 3 {
-		t.Fatalf("current-game forms = %d, want the bar, the drawer and the Teams button", got)
+	if got := strings.Count(res.Body, `<form method="POST" action="/games/current">`); got < 2 {
+		t.Fatalf("current-game forms = %d, want the bar and the drawer", got)
 	}
 	res.AssertSee(`<button type="submit" class="dropdown-item" name="version" value="emerald">Emerald</button>`)
-	// Teams button.
-	res.AssertSee(`<button type="submit" class="btn btn-outline-primary" name="version" value="emerald"><i class="bi bi-pin-angle me-1" aria-hidden="true"></i>Set as current game</button>`)
+	// Teams has no current-game button any more (spec 14, decision 8).
+	res.AssertDontSee("Set as current game")
 	// My games card.
 	signedIn.Get("/games").AssertOK().
 		AssertSee(`<select id="current-version" name="version" class="form-select">`).
@@ -230,7 +230,7 @@ func TestTheNavbarDropdownListsOwnedGames(t *testing.T) {
 	menu = barMenu(signedIn.Get("/games").AssertOK().Body)
 	for _, want := range []string{
 		`<span class="visually-hidden">Current game: </span>FireRed`,
-		`class="dropdown-item active d-flex justify-content-between align-items-center" name="version" value="firered" aria-current="true">FireRed<i class="bi bi-check2 ms-2" aria-hidden="true"></i>`,
+		`<button type="submit" class="dropdown-item" name="version" value="firered" aria-current="true">FireRed<span class="badge text-bg-secondary ms-2">Current</span></button>`,
 		`<a class="dropdown-item" href="/teams?version=firered">`,
 		`<a class="dropdown-item" href="/guides/firered">`,
 		`Edit my games…`,
@@ -249,7 +249,7 @@ func TestTheNavbarDropdownListsOwnedGames(t *testing.T) {
 	}
 }
 
-func TestCurrentBadgesAndTheTeamsButton(t *testing.T) {
+func TestCurrentBadgesOnTeamsAndMyGames(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
 	signedIn := client.ActingAs(user)
@@ -258,17 +258,14 @@ func TestCurrentBadgesAndTheTeamsButton(t *testing.T) {
 	fakePikachu(t, client, "Pikachu")
 	setCurrent(t, client, user.ID, "firered")
 
-	signedIn.Get("/teams?version=firered").AssertOK().
-		AssertSee(`<span class="badge text-bg-primary">Current game</span>`).
-		AssertSee(`FireRed<span class="badge text-bg-secondary ms-2">Current</span></a></li>`).
-		AssertDontSee("Set as current game")
-	signedIn.Get("/teams?version=emerald").AssertOK().
-		AssertSee("Set as current game").
-		AssertDontSee(`<span class="badge text-bg-primary">Current game</span>`)
-	// Played but not owned: neither the button nor the badge.
-	signedIn.Get("/teams?version=platinum").AssertOK().
-		AssertDontSee("Set as current game").
-		AssertDontSee(`<span class="badge text-bg-primary">Current game</span>`)
+	// Teams marks the current game only in View other teams, and has no
+	// current-game badge or button by the heading (spec 14, decisions 6 and 8).
+	for _, version := range []string{"firered", "emerald", "platinum"} {
+		signedIn.Get("/teams?version=" + version).AssertOK().
+			AssertSee(`<a class="dropdown-item" href="/teams?version=firered">FireRed<span class="badge text-bg-secondary ms-2">Current</span></a></li>`).
+			AssertDontSee("Set as current game").
+			AssertDontSee(`<span class="badge text-bg-primary">Current game</span>`)
+	}
 
 	signedIn.Get("/games").AssertOK().
 		AssertSee(`<label class="btn btn-outline-primary" for="game-firered">FireRed<span class="badge text-bg-secondary ms-2">Current</span></label>`).

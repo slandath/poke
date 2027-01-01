@@ -474,7 +474,7 @@ func compareKeys(a, b [3]int) int {
 	return 0
 }
 
-// Hint is the short text for how a detail triggers, such as "Lv 16",
+// Hint is the short text for how a detail triggers, such as "lvl 16",
 // "Water Stone", "Trade holding Metal Coat" or "Friendship, day". It is ""
 // when the detail has a condition the text doesn't cover (spec 09, detail 16).
 func Hint(detail EvolutionDetail) string {
@@ -486,7 +486,7 @@ func Hint(detail EvolutionDetail) string {
 	switch detail.Trigger {
 	case "level-up":
 		if detail.MinLevel > 0 {
-			parts = append(parts, "Lv "+strconv.Itoa(detail.MinLevel))
+			parts = append(parts, "lvl "+strconv.Itoa(detail.MinLevel))
 		}
 		if detail.MinHappiness > 0 {
 			parts = append(parts, "Friendship")

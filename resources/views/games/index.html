@@ -1,10 +1,10 @@
 {{template "layout" .}}
 
-{{define "title"}}My games · Poke{{end}}
+{{define "title"}}My Games · Poke{{end}}
 
 {{define "content"}}
-<h1 class="h2 mb-2">My games</h1>
-<p class="text-body-secondary mb-4">Pick the games you own. Teams, Lookup and Hall of Fame will list only these, plus any game you've already played. Save with none picked to see every game.</p>
+<h1 class="h2 mb-2">My Games</h1>
+<p class="text-body-secondary mb-4">Pick the games you own. Teams, Pokédex and Hall of Fame will list only these, plus any game you've already played. Save with none picked to see every game.</p>
 
 {{if errors}}
 <div class="alert alert-danger" role="alert">Choose games from the list. Nothing was saved.</div>
@@ -13,7 +13,7 @@
 <section class="card mb-4" aria-labelledby="current-game-heading">
     <div class="card-body">
         <h2 class="h5 card-title" id="current-game-heading">Current game</h2>
-        <p class="card-text text-body-secondary">{{if .Current}}Teams, Lookup and Battle open on {{gameVersion .Current}}.{{else}}Pick the game you're playing now. Teams, Lookup and Battle will open on it.{{end}}</p>
+        <p class="card-text text-body-secondary">{{if .Current}}Teams, Pokédex and Battle open on {{gameVersion .Current}}.{{else}}Pick the game you're playing now. Teams, Pokédex and Battle will open on it.{{end}}</p>
         <div class="d-flex flex-wrap align-items-end gap-2">
             <form method="POST" action="/games/current" class="d-flex flex-wrap align-items-end gap-2">
                 {{csrfField}}

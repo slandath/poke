@@ -78,21 +78,24 @@ func TestLookupShowsPikachuMatchups(t *testing.T) {
 	stubElectricChart(fake)
 	stubPokemon(fake, "pikachu", "electric")
 
-	res := client.Get("/lookup?name=" + url.QueryEscape("  PiKaChu  ") + "&version=red").AssertOK()
+	res := client.Get("/pokedex?name=" + url.QueryEscape("  PiKaChu  ") + "&version=red").AssertOK()
 	res.AssertSee("Pikachu")
 	res.AssertSee("https://example.com/pikachu.png")
 	res.AssertSee("Types:")
 	res.AssertSee(`class="badge rounded-pill type-electric">Electric</span>`)
 	res.AssertSeeInOrder(
-		`<h3 class="h6 text-uppercase text-body-secondary mb-2">Weak</h3>`,
+		`<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pokedex-matchups" aria-expanded="false" aria-controls="pokedex-matchups">Match-ups</button>`,
+		`<div id="pokedex-matchups" class="accordion-collapse collapse">`,
+		`<div class="small fw-semibold text-body-secondary mb-2">Weak</div>`,
 		`class="badge rounded-pill type-ground">Ground</span>`,
-		`<h3 class="h6 text-uppercase text-body-secondary mb-2">Resistant</h3>`,
+		`<div class="small fw-semibold text-body-secondary mb-2">Resistant</div>`,
 		`class="badge rounded-pill type-electric">Electric</span>`,
 		`class="badge rounded-pill type-flying">Flying</span>`,
 		`class="badge rounded-pill type-steel">Steel</span>`,
-		`<h3 class="h6 text-uppercase text-body-secondary mb-2">Immune</h3>`,
-		`<p class="text-body-secondary mb-0">None</p>`,
+		`<div class="small fw-semibold text-body-secondary mb-2">Immune</div>`,
+		`<span class="small text-body-secondary">None</span>`,
 	)
+	res.AssertDontSee("text-uppercase")
 	res.AssertSee("Add to your team to get picks.")
 }
 
@@ -101,7 +104,7 @@ func TestLookupUnknownPokemonShowsNotFound(t *testing.T) {
 	fake := lookupFake(client)
 	fake.Respond("pokeapi.co/api/v2/pokemon/missingno", httpclienttest.Status(404))
 
-	res := client.Get("/lookup?name=missingno").AssertOK()
+	res := client.Get("/pokedex?name=missingno").AssertOK()
 	res.AssertSee("Pokémon not found.")
 	res.AssertDontSee("Team recommendations")
 }
@@ -150,7 +153,7 @@ func TestLookupUpstreamFailuresShowUserMessage(t *testing.T) {
 			fake := lookupFake(client)
 			tc.stub(fake)
 
-			res := client.Get("/lookup?name=pikachu").AssertOK()
+			res := client.Get("/pokedex?name=pikachu").AssertOK()
 			res.AssertSee(tc.want)
 			res.AssertDontSee("Team recommendations")
 		})
@@ -163,10 +166,10 @@ func TestLookupCachesPokemonAndAvoidsSecondFetch(t *testing.T) {
 	stubElectricChart(fake)
 	stubPokemon(fake, "pikachu", "electric")
 
-	client.Get("/lookup?name=pikachu").AssertOK().AssertSee("Pikachu")
+	client.Get("/pokedex?name=pikachu").AssertOK().AssertSee("Pikachu")
 	fake.AssertSentCount(2) // pokemon + type
 
-	client.Get("/lookup?name=PIKACHU").AssertOK().AssertSee("Pikachu")
+	client.Get("/pokedex?name=PIKACHU").AssertOK().AssertSee("Pikachu")
 	fake.AssertSentCount(2)
 }
 
@@ -177,10 +180,10 @@ func TestLookupSharesTypeCacheAcrossPokemon(t *testing.T) {
 	stubPokemon(fake, "pikachu", "electric")
 	stubPokemon(fake, "pichu", "electric")
 
-	client.Get("/lookup?name=pikachu").AssertOK().AssertSee("Pikachu")
+	client.Get("/pokedex?name=pikachu").AssertOK().AssertSee("Pikachu")
 	fake.AssertSentCount(2) // pokemon/pikachu + type/electric
 
-	client.Get("/lookup?name=pichu").AssertOK().AssertSee("Pichu")
+	client.Get("/pokedex?name=pichu").AssertOK().AssertSee("Pichu")
 	fake.AssertSentCount(3) // only pokemon/pichu; type/electric came from cache
 }
 
@@ -191,7 +194,7 @@ func TestLookupShowsThreeRecommendationViewsForTeam(t *testing.T) {
 	fake := lookupFake(client)
 	stubScarletTeam(fake)
 
-	res := client.ActingAs(user).Get("/lookup?name=pikachu&version=scarlet").AssertOK()
+	res := client.ActingAs(user).Get("/pokedex?name=pikachu&version=scarlet").AssertOK()
 	res.AssertSee("Team recommendations")
 	res.AssertSee("Using your Scarlet team against Pikachu")
 	res.AssertSee(`class="badge rounded-pill type-electric">Electric</span>`)
@@ -199,22 +202,25 @@ func TestLookupShowsThreeRecommendationViewsForTeam(t *testing.T) {
 		`<h3 class="h5 card-title">Defense-first</h3>`,
 		"Winner: <strong>Venusaur</strong>",
 		"Weak to nothing from Electric; resists Electric; no super-effective coverage.",
-		"<li><strong>Venusaur</strong>",
-		"<li><strong>Graveler</strong>",
-		"<li><strong>Blastoise</strong>",
+		"<li>Venusaur</li>",
+		"<li>Graveler</li>",
+		"<li>Blastoise</li>",
 		`<h3 class="h5 card-title">Offense-first</h3>`,
 		"Winner: <strong>Graveler</strong>",
-		"<li><strong>Graveler</strong>",
-		"<li><strong>Venusaur</strong>",
-		"<li><strong>Blastoise</strong>",
+		"<li>Graveler</li>",
+		"<li>Venusaur</li>",
+		"<li>Blastoise</li>",
 		`<h3 class="h5 card-title">Combined</h3>`,
 		"Winner: <strong>Graveler</strong>",
-		"<li><strong>Graveler</strong>",
-		"<li><strong>Venusaur</strong>",
-		"<li><strong>Blastoise</strong>",
+		"<li>Graveler</li>",
+		"<li>Venusaur</li>",
+		"<li>Blastoise</li>",
 	)
 	res.AssertSee("Weak to nothing from Electric; immune to Electric; hits Electric super-effectively with Ground.")
-	res.AssertSee("Weak to Electric; no super-effective coverage.")
+	// List entries carry no reason or dash (spec 14, decision 16): Blastoise
+	// never wins, so its reason isn't shown.
+	res.AssertDontSee("Weak to Electric; no super-effective coverage.")
+	res.AssertDontSee("</strong> — ")
 }
 
 func TestRecommendationsUseCurrentGameTeamOnly(t *testing.T) {
@@ -225,7 +231,7 @@ func TestRecommendationsUseCurrentGameTeamOnly(t *testing.T) {
 	fake := lookupFake(client)
 	stubScarletTeam(fake)
 
-	res := client.ActingAs(user).Get("/lookup?name=pikachu&version=scarlet").AssertOK()
+	res := client.ActingAs(user).Get("/pokedex?name=pikachu&version=scarlet").AssertOK()
 	res.AssertSee("Using your Scarlet team against Pikachu")
 	res.AssertSee("<strong>Graveler</strong>")
 	res.AssertDontSee("Charmander")
@@ -256,7 +262,7 @@ func TestLookupWithEmptyCurrentGameTeamShowsPrompt(t *testing.T) {
 	stubElectricChart(fake)
 	stubPokemon(fake, "pikachu", "electric")
 
-	res := client.ActingAs(user).Get("/lookup?name=pikachu&version=scarlet").AssertOK()
+	res := client.ActingAs(user).Get("/pokedex?name=pikachu&version=scarlet").AssertOK()
 	res.AssertSee("Pikachu")
 	res.AssertSee("Team recommendations")
 	res.AssertSee("Add to your team to get picks.")
@@ -271,7 +277,7 @@ func TestLookupWithEmptyCurrentGameTeamShowsPrompt(t *testing.T) {
 func TestLookupHandlesUnknownVersion(t *testing.T) {
 	client := signedInClient(t)
 
-	client.Get("/lookup?version=bogus").AssertRedirect("/lookup").AssertSee("Unknown game version.")
+	client.Get("/pokedex?version=bogus").AssertRedirect("/pokedex").AssertSee("Unknown game version.")
 }
 
 func TestLookupShowsTeamUnavailableWhenMemberFetchFails(t *testing.T) {
@@ -283,7 +289,7 @@ func TestLookupShowsTeamUnavailableWhenMemberFetchFails(t *testing.T) {
 	stubPokemon(fake, "pikachu", "electric")
 	// Team member requests are left unstubbed: PreventStrayRequests turns the
 	// first one into an upstream failure.
-	client.ActingAs(user).Get("/lookup?name=pikachu&version=scarlet").AssertOK().
+	client.ActingAs(user).Get("/pokedex?name=pikachu&version=scarlet").AssertOK().
 		AssertSee("Pikachu").
 		AssertSee("Team recommendations are unavailable").
 		AssertSee("Please try again later.")

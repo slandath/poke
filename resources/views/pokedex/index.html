@@ -1,14 +1,14 @@
 {{template "layout" .}}
 
-{{define "title"}}{{with .Pokemon}}{{.Name}} · {{end}}Pokémon lookup · Poke{{end}}
+{{define "title"}}{{with .Pokemon}}{{.Name}} · {{end}}Pokédex · Poke{{end}}
 
 {{define "content"}}
 <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
-    <h1 class="h2 mb-0">Pokémon lookup</h1>
+    <h1 class="h2 mb-0">Pokédex</h1>
     <span class="text-body-secondary">{{gameVersion .Version}}</span>
 </div>
 
-<form method="GET" action="/lookup" class="card card-body mb-4">
+<form method="GET" action="/pokedex" class="card card-body mb-4">
     <div class="row g-3 align-items-end">
         <div class="col-12 col-sm-4 col-lg-3">
             <label for="version" class="form-label">Game</label>
@@ -43,55 +43,46 @@
             {{end}}
             <div class="flex-grow-1 text-center text-sm-start">
                 <h2 class="h3 mb-2">{{.Name}}</h2>
-                <p class="mb-3">
+                <p class="mb-0">
                     <span class="text-body-secondary">Types:</span>
                     {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span> {{end}}
                 </p>
-                <div class="row g-3 text-start">
-                    <section class="col-12 col-md-4">
-                        <h3 class="h6 text-uppercase text-body-secondary mb-2">Weak</h3>
-                        {{if .Weaknesses}}
-                        <ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">
-                            {{range $type := .Weaknesses}}
-                            <li><span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span></li>
-                            {{end}}
-                        </ul>
-                        {{else}}
-                        <p class="text-body-secondary mb-0">None</p>
-                        {{end}}
-                    </section>
-                    <section class="col-12 col-md-4">
-                        <h3 class="h6 text-uppercase text-body-secondary mb-2">Resistant</h3>
-                        {{if .Resistances}}
-                        <ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">
-                            {{range $type := .Resistances}}
-                            <li><span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span></li>
-                            {{end}}
-                        </ul>
-                        {{else}}
-                        <p class="text-body-secondary mb-0">None</p>
-                        {{end}}
-                    </section>
-                    <section class="col-12 col-md-4">
-                        <h3 class="h6 text-uppercase text-body-secondary mb-2">Immune</h3>
-                        {{if .Immunities}}
-                        <ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">
-                            {{range $type := .Immunities}}
-                            <li><span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span></li>
-                            {{end}}
-                        </ul>
-                        {{else}}
-                        <p class="text-body-secondary mb-0">None</p>
-                        {{end}}
-                    </section>
-                </div>
-                {{if $.Family}}
-                <section class="mt-4 text-start" aria-labelledby="evolution-heading">
-                    <h3 id="evolution-heading" class="h6 text-uppercase text-body-secondary mb-2">Evolution</h3>
+            </div>
+        </div>
+    </div>
+    <div class="accordion accordion-flush border-top">
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pokedex-matchups" aria-expanded="false" aria-controls="pokedex-matchups">Match-ups</button>
+            </h3>
+            <div id="pokedex-matchups" class="accordion-collapse collapse">
+                <ul class="list-group list-group-flush border-top">
+                    <li class="list-group-item px-4 py-3">
+                        <div class="small fw-semibold text-body-secondary mb-2">Weak</div>
+                        <div class="d-flex flex-wrap gap-1">{{if .Weaknesses}}{{range $type := .Weaknesses}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}{{else}}<span class="small text-body-secondary">None</span>{{end}}</div>
+                    </li>
+                    <li class="list-group-item px-4 py-3">
+                        <div class="small fw-semibold text-body-secondary mb-2">Resistant</div>
+                        <div class="d-flex flex-wrap gap-1">{{if .Resistances}}{{range $type := .Resistances}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}{{else}}<span class="small text-body-secondary">None</span>{{end}}</div>
+                    </li>
+                    <li class="list-group-item px-4 py-3">
+                        <div class="small fw-semibold text-body-secondary mb-2">Immune</div>
+                        <div class="d-flex flex-wrap gap-1">{{if .Immunities}}{{range $type := .Immunities}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}{{else}}<span class="small text-body-secondary">None</span>{{end}}</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        {{if $.Family}}
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pokedex-evolution" aria-expanded="false" aria-controls="pokedex-evolution">Evolution</button>
+            </h3>
+            <div id="pokedex-evolution" class="accordion-collapse collapse">
+                <div class="accordion-body">
                     {{if gt (len $.Family) 1}}
                     <div class="list-group">
                         {{range $.Family}}
-                        <a href="/lookup?name={{.Value}}&amp;version={{$.Version}}" class="list-group-item list-group-item-action{{if .Current}} active{{end}}"{{if .Current}} aria-current="true"{{end}}>
+                        <a href="/pokedex?name={{.Value}}&amp;version={{$.Version}}" class="list-group-item list-group-item-action{{if .Current}} active{{end}}"{{if .Current}} aria-current="true"{{end}}>
                             <span class="fw-semibold">{{.Name}}</span>{{if .From}} <span class="small{{if not .Current}} text-body-secondary{{end}}">from {{.From}}{{if .Hint}} · {{.Hint}}{{end}}</span>{{end}}
                         </a>
                         {{end}}
@@ -99,10 +90,10 @@
                     {{else}}
                     <p class="text-body-secondary mb-0">Doesn't evolve in {{gameVersion $.Version}}.</p>
                     {{end}}
-                </section>
-                {{end}}
+                </div>
             </div>
         </div>
+        {{end}}
     </div>
 </article>
 {{end}}
@@ -121,7 +112,7 @@
                     <p class="card-text">{{.Winner.Reason}}</p>
                     <ol class="mb-0">
                         {{range .Entries}}
-                        <li><strong>{{.Name}}</strong> — {{.Reason}}</li>
+                        <li>{{.Name}}</li>
                         {{end}}
                     </ol>
                 </div>
