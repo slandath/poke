@@ -193,7 +193,7 @@ func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
 		// Tackle back: 10·40·31/25 = 496; /50 = 9; +2 = 11 on 50 HP (22%), crit 16 (32%).
 		// Geodude also survives but needs 3 hits (Rock Throw 24), so Piplup wins.
 		`<h3 class="h5 mb-1">Ponyta</h3>`,
-		`<span class="fw-bold">VS</span>`,
+		`<span class="fw-bold align-self-center">VS</span>`,
 		`<img src="https://example.com/piplup.png" alt="">`,
 		`<p class="h5 mb-0">Piplup</p>`,
 		`Use <strong>Surf</strong>`,
@@ -206,7 +206,7 @@ func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
 		// crit 18 → 15 → 22 → 44 (100%); takes Tackle 12 → ½ = 6 of 50 (12%), crit 9 (18%).
 		// Both take 2 hits, Geodude takes less damage, so Geodude wins.
 		`<h3 class="h5 mb-1">Starly</h3>`,
-		`<span class="fw-bold">VS</span>`,
+		`<span class="fw-bold align-self-center">VS</span>`,
 		`<img src="https://example.com/geodude.png" alt="">`,
 		`<p class="h5 mb-0">Geodude</p>`,
 		`Use <strong>Rock Throw</strong>`,
@@ -220,7 +220,7 @@ func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
 		// first (29 > 28), so 3 ≤ 3 survives. Geodude's Tackle can't touch a Ghost and
 		// Rock Throw needs 5 hits, so it doesn't.
 		`<h3 class="h5 mb-1">Gastly</h3>`,
-		`<span class="fw-bold">VS</span>`,
+		`<span class="fw-bold align-self-center">VS</span>`,
 		`<img src="https://example.com/piplup.png" alt="">`,
 		`<p class="h5 mb-0">Piplup</p>`,
 		`Use <strong>Surf</strong>`,
@@ -286,7 +286,7 @@ func TestBattleCompanionWithoutConsideredMembersStillShowsTheParty(t *testing.T)
 		AssertSee("Add Pokémon to your team and set their level and moves to get picks.").
 		AssertSee(`<a href="/teams?version=brilliant-diamond" class="alert-link">Go to your team</a>`).
 		AssertSeeInOrder(`<h3 class="h5 mb-1">Ponyta</h3>`, `<h3 class="h5 mb-1">Starly</h3>`).
-		AssertDontSee(`<span class="fw-bold">VS</span>`)
+		AssertDontSee(`<span class="fw-bold align-self-center">VS</span>`)
 }
 
 func TestBattleCompanionFallsBackToTypesInOtherGames(t *testing.T) {
@@ -299,7 +299,7 @@ func TestBattleCompanionFallsBackToTypesInOtherGames(t *testing.T) {
 	// Levels are ignored; Geodude's Rock and Ground hit Fire super effectively.
 	client.ActingAs(user).Get(party("firered", "ponyta", "")).AssertOK().
 		AssertSee(`<div class="alert alert-info" role="status">Damage calc isn't available for this game yet. Picks use types only.</div>`).
-		AssertSeeInOrder(`<span class="fw-bold">VS</span>`, `<img src="https://example.com/geodude.png" alt="">`, `<p class="h5 mb-0">Geodude</p>`,
+		AssertSeeInOrder(`<span class="fw-bold align-self-center">VS</span>`, `<img src="https://example.com/geodude.png" alt="">`, `<p class="h5 mb-0">Geodude</p>`,
 			`<li>Weak to nothing from Fire</li>`).
 		AssertDontSee(`Use <strong>`).
 		AssertDontSee("Enter a level")

@@ -79,23 +79,21 @@
         {{range .Opponents}}
         <div class="col">
             <article class="card h-100">
-                <div class="card-header d-flex flex-wrap align-items-center gap-3">
-                    <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="card-header d-flex align-items-start justify-content-around gap-2 text-center">
+                    <div class="d-flex flex-column align-items-center gap-1 min-w-0">
                         {{if .Sprites}}
                         <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
                             <img src="{{.Sprites}}" alt="">
                         </div>
                         {{end}}
-                        <div class="min-w-0">
-                            <h3 class="h5 mb-1">{{.Name}}</h3>
-                            <div class="d-flex flex-wrap gap-1">
-                                {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
-                            </div>
+                        <h3 class="h5 mb-1">{{.Name}}</h3>
+                        <div class="d-flex flex-wrap justify-content-center gap-1">
+                            {{range $type := .Types}}<span class="badge rounded-pill type-{{lower $type}}">{{$type}}</span>{{end}}
                         </div>
                     </div>
                     {{if .Pick}}
-                    <span class="fw-bold">VS</span>
-                    <div class="d-flex align-items-center gap-3 min-w-0">
+                    <span class="fw-bold align-self-center">VS</span>
+                    <div class="d-flex flex-column align-items-center gap-1 min-w-0">
                         {{if .PickSprites}}
                         <div class="pokemon-sprite pokemon-sprite-sm rounded-3 bg-body-tertiary border d-flex align-items-center justify-content-center p-1">
                             <img src="{{.PickSprites}}" alt="">
