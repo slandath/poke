@@ -4,6 +4,11 @@
 **Stack:** stock Laravel Go, server-rendered views; Bootstrap 5.3 components (spec 05, `bootstrap-ui` skill). There's one route change (`/lookup` becomes `/pokedex`) and no migration.
 **Supersedes:** nothing. **Amends:** spec 02 (the page's name and route), spec 05 decisions 4, 9 and 11 (drawer layout, navbar color, the Enshrine button), spec 10 decisions 4 and 23 (the Picks card), spec 11 decisions 4, 8 and 18 (the Teams picker and button, how the nav marks the current game), spec 12 decision 23 (Prep battle page order) and spec 13 decisions 1 and 12 (where the level-up button sits, its icon, "Lv").
 
+**Amendment (2026-12-31, owner request after using it in production; recorded on the amendment's PR):** three changes.
+1. **Your pick's types.** The Battle Picks card shows your pick's type badges under its name, as it does for the opponent (decision 17).
+2. **Warning first.** "No safe pick: it gets KO'd first" is the first thing in the card body, on its own line above "Use <move>", not beside it (decision 19).
+3. **Levels in parentheses, not "lvl".** Owner: "I don't like the new abbreviation for level… remove any letter abbreviation… just put it inside of an open and close parenthesis." After a name, a level reads "Piplup (36)": on Teams cards, the Prep battle page's cards and Your team rows, and Hall of Fame badges. The Prep list shows the target as "(14)". Where there's no name for the number to follow, the owner picked these (answered in the agent session): the battle page reads "Level target: 14"; evolution hints read "Level 16" ("Level 28, night"); the lvl-100 message reads "<Name> is already level 100." This replaces decisions 9, 22 and 27 and detail 42's "lvl". Lines below that still say "lvl" are kept as history.
+
 ## Goal
 
 This spec gathers owner-requested enhancements across several pages, so it's reviewed and shipped as one change set. None of them adds data or a new feature. Each one changes how an existing page looks, what it's called, or where a control sits.
@@ -20,7 +25,7 @@ This spec gathers owner-requested enhancements across several pages, so it's rev
 6. **What the menu marks.** The current game carries a "Current" badge. The game you're viewing isn't highlighted. An "Edit my games…" / "Choose my games…" link to `/games` stays at the bottom of the menu.
 7. **Empty team.** Enshrine stays hidden on an empty team (spec 01), but "View other teams" still shows.
 8. **No current-game controls on Teams.** The "Current game" badge and the "Set as current game" button beside the heading go. The current game is set from the navbar dropdown or My Games (this amends spec 11 decisions 4 and 18).
-9. **"lvl", not "Lv".** Levels read "lvl 36" (lowercase l, v, l), on Teams and everywhere else (decision 27).
+9. **(Replaced by the amendment: levels in parentheses.)** **"lvl", not "Lv".** Levels read "lvl 36" (lowercase l, v, l), on Teams and everywhere else (decision 27).
 
 ### Navbar
 
@@ -37,15 +42,15 @@ This spec gathers owner-requested enhancements across several pages, so it's rev
 
 ### Battle Companion (`/battle`)
 
-17. **Versus header.** Each Picks card's header reads [their sprite] Their name **VS** [your sprite] Your pick's name. The opponent's type badges stay under their name.
+17. **Versus header.** Each Picks card's header reads [their sprite] Their name **VS** [your sprite] Your pick's name. The opponent's type badges stay under their name, and your pick's type badges sit under its name (amendment).
 18. **No opponent level on the card.** The opponent's level is removed from the card. It's in the form above.
-19. **No "Send in" line.** The body starts with "Use <move>", and the "No safe pick" badge stays beside it when it applies. The header already says who to send in.
+19. **No "Send in" line.** The body starts with "Use <move>". The "No safe pick" badge comes first, on its own line above it, when it applies (amendment; it sat beside the move before). The header already says who to send in.
 20. **Reason as bullets.** The reason line becomes a bulleted list with one item per sentence: your move and its KO count, % per hit and crit %; their best move; who moves first; moves not modeled.
 
 ### Prep battle page (`/prep/{battle}`)
 
 21. **New order.** Header (ending with the level target), then the starter picker when the battle has one, then "<Trainer>'s team" (e.g. "Roark's team") with its cards, then "Your team", then the "Open in Battle Companion" button. Previous / Next and the credit stay last.
-22. **"lvl" here too.** "Level target: lvl 14", the Your team rows and the opponent cards all use "lvl".
+22. **(Replaced by the amendment.)** **"lvl" here too.** "Level target: lvl 14", the Your team rows and the opponent cards all use "lvl".
 23. **No all-caps headings.** The opponent cards' Moves, Weak, Resistant and Immune labels lose `text-uppercase`. Bold text sets them apart instead.
 
 ### Off-canvas drawer
@@ -56,7 +61,7 @@ This spec gathers owner-requested enhancements across several pages, so it's rev
 
 ### Site-wide
 
-27. **"lvl" everywhere a level is shown:** Teams, the Prep index and battle pages, Hall of Fame badges, and messages such as "<Name> is already lvl 100." (spec 13). Form labels that spell out "Level" stay as they are.
+27. **(Replaced by the amendment.)** **"lvl" everywhere a level is shown:** Teams, the Prep index and battle pages, Hall of Fame badges, and messages such as "<Name> is already lvl 100." (spec 13). Form labels that spell out "Level" stay as they are.
 28. **"My Games" with a capital G**, in the drawer, the `/games` heading and its tab title.
 29. **Bootstrap first.** Collapse, Accordion, Dropdown and Tooltip come from Bootstrap's own JavaScript. There's no new script.
 30. **Same behavior.** Nothing changes in what gets saved, what's calculated or who can see what. This spec changes wording, order, icons and placement only.
@@ -74,7 +79,7 @@ This spec gathers owner-requested enhancements across several pages, so it's rev
 39. **Battle reason data.** `Duel.Reason()` becomes `Duel.Reasons() []string`, one string per decision 20 item, with no trailing period. The view renders a `<ul>`. Games without damage rules show the type-only reason as bullets too, one per clause of today's "; "-joined line. When a card has no pick, the header shows only the opponent's side, and the body reads "No pick." as today.
 40. **Your sprite.** The pick's sprite comes from the team member's PokeAPI data, which the page already loads for the matchup, so there's no extra fetch. The two sprites are the same `pokemon-sprite-sm` tiles. Each side is a centered column (sprite, then name, then the opponent's types), top-aligned, with "VS" as a `fw-bold` span centered between them. A row layout wrapped the pick onto its own line even at desktop width in a three-column grid. The columns keep both sides on one row at every width (agent decision, PR #56).
 41. **Drawer markup.** Each section is a `border-top mt-4 pt-3` block with a `text-body-secondary small` label, like Theme today. The Games label is linked to the button by `aria-labelledby`. The phone-only current-game dropdown keeps `d-md-none`. Signed out, the drawer is unchanged: Log in, then Theme.
-42. **"lvl" helper.** The views write `lvl {{.Level}}` literally. There's no template function for it. Text built in Go changes to match: the `teamlevels` messages, and evolution hints from `pokeapi.Hint` ("lvl 16"), which show in the Teams Evolve menu and the Pokédex evolution list (CodeRabbit, PR #54).
+42. **(Replaced by the amendment: the views write `({{.Level}})`, and Go text uses "Level N" / "level 100".)** **"lvl" helper.** The views write `lvl {{.Level}}` literally. There's no template function for it. Text built in Go changes to match: the `teamlevels` messages, and evolution hints from `pokeapi.Hint` ("lvl 16"), which show in the Teams Evolve menu and the Pokédex evolution list (CodeRabbit, PR #54).
 
 ## Scope
 

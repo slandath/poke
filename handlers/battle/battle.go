@@ -49,10 +49,11 @@ type opponentView struct {
 	Types   []string
 	Sprites string
 	// Pick is the member to send in; empty when there is no pick.
-	// PickSprites is its sprite, for the card's VS header (spec 14,
-	// decision 17).
+	// PickSprites and PickTypes are its sprite and types, for the card's
+	// VS header (spec 14, decision 17 and amendment).
 	Pick        string
 	PickSprites string
+	PickTypes   []string
 	Move        string
 	Reasons     []string
 	NoSafe      bool
@@ -199,7 +200,7 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 	chart := pokeapi.TypeChart{}
 
 	var team []pokeapi.Battler
-	sprites := map[string]string{}
+	sprites, types := map[string]string{}, map[string][]string{}
 	for _, member := range members {
 		if !member.HasBattleData() {
 			page.NotConsidered = append(page.NotConsidered, memberLink{Name: member.Name})
@@ -220,7 +221,7 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 		if err := pokeapi.LoadTypeChart(r, pokeapi.BaseURL(), chart, pokemon.Types); err != nil {
 			return err
 		}
-		sprites[pokemon.Name] = pokemon.Sprites
+		sprites[pokemon.Name], types[pokemon.Name] = pokemon.Sprites, pokemon.Types
 		team = append(team, pokeapi.Battler{
 			Name:  pokemon.Name,
 			Types: pokemon.Types,
@@ -261,7 +262,7 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 			}
 			if pick, safe, ok := pokeapi.Pick(duels); ok {
 				view.Pick = pick.Member
-				view.PickSprites = sprites[pick.Member]
+				view.PickSprites, view.PickTypes = sprites[pick.Member], types[pick.Member]
 				view.Move = pick.Yours.Move
 				view.Reasons = pick.Reasons()
 				view.NoSafe = !safe
@@ -277,13 +278,13 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 // without damage rules (spec 10, decision 17).
 func typePicks(r *web.Request, members []models.TeamPokemon, opponents []opponentRow, page *battlePage) error {
 	matchups := make([]pokeapi.MemberMatchup, 0, len(members))
-	sprites := map[string]string{}
+	sprites, types := map[string]string{}, map[string][]string{}
 	for _, member := range members {
 		pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), member.Name)
 		if err != nil {
 			return err
 		}
-		sprites[pokemon.Name] = pokemon.Sprites
+		sprites[pokemon.Name], types[pokemon.Name] = pokemon.Sprites, pokemon.Types
 		matchups = append(matchups, pokeapi.MemberMatchup{Name: pokemon.Name, Types: pokemon.Types, Relations: damage})
 	}
 	if len(matchups) == 0 {
@@ -295,7 +296,7 @@ func typePicks(r *web.Request, members []models.TeamPokemon, opponents []opponen
 		ranked := pokeapi.RankCombined(pokeapi.Matchup{Types: row.pokemon.Types, Relations: row.damage}, matchups)
 		if len(ranked) > 0 {
 			view.Pick = ranked[0].Name
-			view.PickSprites = sprites[ranked[0].Name]
+			view.PickSprites, view.PickTypes = sprites[ranked[0].Name], types[ranked[0].Name]
 			view.Reasons = typeReasons(ranked[0].Reason)
 		}
 		page.Opponents = append(page.Opponents, view)

@@ -174,14 +174,14 @@ func TestPeopleCanEvolveATeamMemberInPlace(t *testing.T) {
 	signedIn.Get("/teams?version=firered").AssertOK().
 		AssertSee(`aria-label="Evolve"`).
 		AssertSee(`<form method="POST" action="/teams/Bulbasaur/evolution" class="dropdown-menu dropdown-menu-end">`).
-		AssertSee(`<button type="submit" class="dropdown-item" name="into" value="ivysaur">Ivysaur <span class="small text-body-secondary">· lvl 16</span></button>`).
+		AssertSee(`<button type="submit" class="dropdown-item" name="into" value="ivysaur">Ivysaur <span class="small text-body-secondary">· Level 16</span></button>`).
 		AssertDontSee(`value="venusaur"`).
 		AssertDontSee(`action="/teams/Tauros/evolution"`)
 
 	signedIn.Post("/teams/Bulbasaur/evolution", evolveForm("firered", "ivysaur")).
 		AssertRedirect("/teams?version=firered").
 		AssertSee("Bulbasaur evolved into Ivysaur.").
-		AssertSee(`value="venusaur">Venusaur <span class="small text-body-secondary">· lvl 32</span>`)
+		AssertSee(`value="venusaur">Venusaur <span class="small text-body-secondary">· Level 32</span>`)
 
 	if got := memberNamesInOrder(t, client, team.ID); len(got) != 2 || got[0] != "Ivysaur" || got[1] != "Tauros" {
 		t.Fatalf("members = %v, want [Ivysaur Tauros]", got)
@@ -339,9 +339,9 @@ func TestLookupShowsTheEvolutionFamily(t *testing.T) {
 			`<a href="/pokedex?name=bulbasaur&amp;version=firered" class="list-group-item list-group-item-action">`,
 			`<span class="fw-semibold">Bulbasaur</span>`,
 			`<a href="/pokedex?name=ivysaur&amp;version=firered" class="list-group-item list-group-item-action active" aria-current="true">`,
-			`<span class="fw-semibold">Ivysaur</span> <span class="small">from Bulbasaur · lvl 16</span>`,
+			`<span class="fw-semibold">Ivysaur</span> <span class="small">from Bulbasaur · Level 16</span>`,
 			`<a href="/pokedex?name=venusaur&amp;version=firered" class="list-group-item list-group-item-action">`,
-			`<span class="fw-semibold">Venusaur</span> <span class="small text-body-secondary">from Ivysaur · lvl 32</span>`,
+			`<span class="fw-semibold">Venusaur</span> <span class="small text-body-secondary">from Ivysaur · Level 32</span>`,
 		)
 
 	client.Get("/pokedex?name=tauros&version=firered").AssertOK().

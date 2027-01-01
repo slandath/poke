@@ -195,7 +195,9 @@ func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
 		`<h3 class="h5 mb-1">Ponyta</h3>`,
 		`<span class="fw-bold align-self-center">VS</span>`,
 		`<img src="https://example.com/piplup.png" alt="">`,
-		`<p class="h5 mb-0">Piplup</p>`,
+		`<p class="h5 mb-1">Piplup</p>`,
+		// Your pick's types sit under its name (spec 14 amendment).
+		`<span class="badge rounded-pill type-water">Water</span>`,
 		`Use <strong>Surf</strong>`,
 		`<li>Surf: 2HKO, 67% per hit, crit 107%</li>`,
 		`<li>Their best: Tackle, 22%, crit 32%</li>`,
@@ -208,7 +210,7 @@ func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
 		`<h3 class="h5 mb-1">Starly</h3>`,
 		`<span class="fw-bold align-self-center">VS</span>`,
 		`<img src="https://example.com/geodude.png" alt="">`,
-		`<p class="h5 mb-0">Geodude</p>`,
+		`<p class="h5 mb-1">Geodude</p>`,
 		`Use <strong>Rock Throw</strong>`,
 		`<li>Rock Throw: 2HKO, 68% per hit, crit 100%</li>`,
 		`<li>Their best: Tackle, 12%, crit 18%</li>`,
@@ -222,14 +224,14 @@ func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
 		`<h3 class="h5 mb-1">Gastly</h3>`,
 		`<span class="fw-bold align-self-center">VS</span>`,
 		`<img src="https://example.com/piplup.png" alt="">`,
-		`<p class="h5 mb-0">Piplup</p>`,
+		`<p class="h5 mb-1">Piplup</p>`,
 		`Use <strong>Surf</strong>`,
 		`<li>Surf: 3HKO, 43% per hit, crit 64%</li>`,
 		`<li>Their best: Night Shade, 36%, crit 36%</li>`,
 		`<li>You move first</li>`,
 	)
 	// The opponent's level isn't on the card (spec 14, decision 18).
-	res.AssertDontSee("lvl 20").AssertDontSee("Lv 20").AssertDontSee("Send in").
+	res.AssertDontSee("(20)").AssertDontSee("Lv 20").AssertDontSee("Send in").
 		AssertDontSee("No safe pick").
 		AssertDontSee("Damage calc isn't available").
 		AssertDontSee("Not considered")
@@ -245,8 +247,11 @@ func TestBattleCompanionFlagsNoSafePickAndListsMembersWithoutData(t *testing.T) 
 
 	client.ActingAs(user).Get(party("brilliant-diamond", "gastly", "18")).AssertOK().
 		AssertSeeInOrder(
-			`<p class="h5 mb-0">Geodude</p>`,
-			`Use <strong>Rock Throw</strong> <span class="badge text-bg-warning">No safe pick: it gets KO'd first</span>`,
+			`<p class="h5 mb-1">Geodude</p>`,
+			`<span class="badge rounded-pill type-rock">Rock</span><span class="badge rounded-pill type-ground">Ground</span>`,
+			// The warning comes first, above the move (spec 14 amendment).
+			`<p class="card-text mb-2"><span class="badge text-bg-warning">No safe pick: it gets KO'd first</span></p>`,
+			`<p class="card-text mb-2">Use <strong>Rock Throw</strong></p>`,
 			`Not considered: set a level and moves`,
 			`<a href="/teams/Piplup/edit?version=brilliant-diamond" class="list-group-item list-group-item-action`,
 		)
@@ -269,7 +274,7 @@ func TestBattleCompanionMarksOnlyTheBadRows(t *testing.T) {
 		AssertSee(`<div id="l-3-feedback" class="invalid-feedback">Enter a level from 1 to 100.</div>`).
 		AssertSee(`<div id="p-4-feedback" class="invalid-feedback">Snivy isn&#39;t in Brilliant Diamond.</div>`).
 		AssertSee(`<input id="p-0" name="p[0]" type="text" class="form-control" value="ponyta"`).
-		AssertSee(`<p class="h5 mb-0">Piplup</p>`).
+		AssertSee(`<p class="h5 mb-1">Piplup</p>`).
 		AssertSee(`Use <strong>Surf</strong>`)
 	if got := strings.Count(res.Body, `<article class="card h-100">`); got != 1 {
 		t.Fatalf("opponent cards = %d, want 1", got)
@@ -299,7 +304,7 @@ func TestBattleCompanionFallsBackToTypesInOtherGames(t *testing.T) {
 	// Levels are ignored; Geodude's Rock and Ground hit Fire super effectively.
 	client.ActingAs(user).Get(party("firered", "ponyta", "")).AssertOK().
 		AssertSee(`<div class="alert alert-info" role="status">Damage calc isn't available for this game yet. Picks use types only.</div>`).
-		AssertSeeInOrder(`<span class="fw-bold align-self-center">VS</span>`, `<img src="https://example.com/geodude.png" alt="">`, `<p class="h5 mb-0">Geodude</p>`,
+		AssertSeeInOrder(`<span class="fw-bold align-self-center">VS</span>`, `<img src="https://example.com/geodude.png" alt="">`, `<p class="h5 mb-1">Geodude</p>`,
 			`<li>Weak to nothing from Fire</li>`).
 		AssertDontSee(`Use <strong>`).
 		AssertDontSee("Enter a level")

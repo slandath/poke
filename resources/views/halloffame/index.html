@@ -31,7 +31,7 @@
                 <h2 class="h5 card-title">{{if .Title}}{{.Title}}{{else}}Untitled{{end}} <small class="text-body-secondary fw-normal">({{gameVersion .Version}}, {{.EnshrinedAt}})</small></h2>
                 {{if .Notes}}<p class="card-text">{{.Notes}}</p>{{end}}
                 <ul class="list-inline mb-0">
-                    {{range .Members}}<li class="list-inline-item"><span class="badge text-bg-secondary">{{.Name}}{{if .Level}} lvl {{.Level}}{{end}}</span></li>{{end}}
+                    {{range .Members}}<li class="list-inline-item"><span class="badge text-bg-secondary">{{.Name}}{{if .Level}} ({{.Level}}){{end}}</span></li>{{end}}
                 </ul>
             </div>
             <div class="card-footer bg-transparent d-flex justify-content-end">
