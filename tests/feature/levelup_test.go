@@ -53,19 +53,26 @@ func TestLevelUpAddsOneLevelAndReturnsToTheCard(t *testing.T) {
 		AssertSeeInOrder(
 			`<article class="card" id="member-Piplup">`,
 			`<h3 class="h5 card-title mb-0">Piplup</h3>`,
-			`<span class="text-body-secondary">Lv 20</span>`,
+			`<span class="text-body-secondary">lvl 20</span>`,
+			// The footer reads Edit, Level up, then Remove (spec 14, decision 2).
+			`<div class="card-footer`,
+			`<a href="/teams/Piplup/edit?version=brilliant-diamond" class="btn btn-sm btn-outline-secondary" aria-label="Edit"`,
 			`<form method="POST" action="/teams/Piplup/level">`,
 			`<input type="hidden" name="version" value="brilliant-diamond">`,
-			`<button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up Piplup" data-bs-toggle="tooltip" data-bs-title="Level up Piplup"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>`,
+			`<button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up Piplup" data-bs-toggle="tooltip" data-bs-title="Level up Piplup"><i class="bi bi-chevron-double-up" aria-hidden="true"></i></button>`,
+			`aria-label="Remove"`,
 			`<article class="card" id="member-Geodude">`,
-			`<a href="/teams/Geodude/edit?version=brilliant-diamond" class="btn btn-sm btn-link">Set level</a>`,
+			`<div class="card-footer`,
+			`<a href="/teams/Geodude/edit?version=brilliant-diamond" class="btn btn-sm btn-outline-secondary" aria-label="Edit"`,
+			`<a href="/teams/Geodude/edit?version=brilliant-diamond" class="btn btn-sm btn-outline-primary">Set level</a>`,
+			`aria-label="Remove"`,
 		).
 		AssertDontSee(`action="/teams/Geodude/level"`)
 
 	signedIn.From("/teams?version=brilliant-diamond").
 		Post("/teams/Piplup/level", levelForm("brilliant-diamond")).
 		AssertRedirect("/teams?version=brilliant-diamond#member-Piplup").
-		AssertSee(`<span class="text-body-secondary">Lv 21</span>`).
+		AssertSee(`<span class="text-body-secondary">lvl 21</span>`).
 		AssertDontSee(`class="alert`)
 
 	// A second tap makes a second level.
@@ -107,13 +114,13 @@ func TestLevelUpStopsAt100(t *testing.T) {
 
 	signedIn := client.ActingAs(user)
 	signedIn.Get("/teams?version=brilliant-diamond").AssertOK().
-		AssertSee(`<span class="text-body-secondary">Lv 100</span>`).
-		AssertSee(`<button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up Piplup" disabled><i class="bi bi-plus-lg" aria-hidden="true"></i></button>`).
+		AssertSee(`<span class="text-body-secondary">lvl 100</span>`).
+		AssertSee(`<button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up Piplup" disabled><i class="bi bi-chevron-double-up" aria-hidden="true"></i></button>`).
 		AssertDontSee(`data-bs-title="Level up Piplup"`)
 
 	signedIn.Post("/teams/Piplup/level", levelForm("brilliant-diamond")).
 		AssertRedirect("/teams?version=brilliant-diamond#member-Piplup").
-		AssertSee("Piplup is already Lv 100.")
+		AssertSee("Piplup is already lvl 100.")
 
 	if level := levelOf(storedMember(t, client, team.ID, "Piplup")); level != 100 {
 		t.Fatalf("level = %d, want 100", level)
@@ -130,7 +137,7 @@ func TestLevelUpIsOnlyForGamesWithDamageRules(t *testing.T) {
 	signedIn := client.ActingAs(user)
 	signedIn.Get("/teams?version=firered").AssertOK().
 		AssertSee(`<h3 class="h5 card-title mb-2">Piplup</h3>`).
-		AssertDontSee("Lv 20").
+		AssertDontSee("lvl 20").
 		AssertDontSee("Level up").
 		AssertDontSee("Set level")
 
@@ -183,7 +190,7 @@ func TestHallOfFameShowsMemorialLevels(t *testing.T) {
 
 	client.ActingAs(user).Get("/hall-of-fame").AssertOK().
 		AssertSeeInOrder(
-			`<span class="badge text-bg-secondary">Piplup Lv 36</span>`,
+			`<span class="badge text-bg-secondary">Piplup lvl 36</span>`,
 			`<span class="badge text-bg-secondary">Geodude</span>`,
 		).
 		AssertDontSee("Level up")

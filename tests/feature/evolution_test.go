@@ -174,14 +174,14 @@ func TestPeopleCanEvolveATeamMemberInPlace(t *testing.T) {
 	signedIn.Get("/teams?version=firered").AssertOK().
 		AssertSee(`aria-label="Evolve"`).
 		AssertSee(`<form method="POST" action="/teams/Bulbasaur/evolution" class="dropdown-menu dropdown-menu-end">`).
-		AssertSee(`<button type="submit" class="dropdown-item" name="into" value="ivysaur">Ivysaur <span class="small text-body-secondary">· Lv 16</span></button>`).
+		AssertSee(`<button type="submit" class="dropdown-item" name="into" value="ivysaur">Ivysaur <span class="small text-body-secondary">· lvl 16</span></button>`).
 		AssertDontSee(`value="venusaur"`).
 		AssertDontSee(`action="/teams/Tauros/evolution"`)
 
 	signedIn.Post("/teams/Bulbasaur/evolution", evolveForm("firered", "ivysaur")).
 		AssertRedirect("/teams?version=firered").
 		AssertSee("Bulbasaur evolved into Ivysaur.").
-		AssertSee(`value="venusaur">Venusaur <span class="small text-body-secondary">· Lv 32</span>`)
+		AssertSee(`value="venusaur">Venusaur <span class="small text-body-secondary">· lvl 32</span>`)
 
 	if got := memberNamesInOrder(t, client, team.ID); len(got) != 2 || got[0] != "Ivysaur" || got[1] != "Tauros" {
 		t.Fatalf("members = %v, want [Ivysaur Tauros]", got)
@@ -320,9 +320,9 @@ func TestEvolveIsHiddenWhenEvolutionDataFails(t *testing.T) {
 		AssertDontSee(`aria-label="Evolve"`).
 		AssertDontSee("Could not load Pokémon data")
 
-	signedIn.Get("/lookup?name=bulbasaur&version=firered").AssertOK().
+	signedIn.Get("/pokedex?name=bulbasaur&version=firered").AssertOK().
 		AssertSee("Bulbasaur").
-		AssertDontSee(`id="evolution-heading"`)
+		AssertDontSee(`id="pokedex-evolution"`)
 }
 
 func TestLookupShowsTheEvolutionFamily(t *testing.T) {
@@ -331,18 +331,20 @@ func TestLookupShowsTheEvolutionFamily(t *testing.T) {
 	stubBulbasaurLine(fake)
 	stubTauros(fake)
 
-	client.Get("/lookup?name=ivysaur&version=firered").AssertOK().
-		AssertSee(`<h3 id="evolution-heading" class="h6 text-uppercase text-body-secondary mb-2">Evolution</h3>`).
+	client.Get("/pokedex?name=ivysaur&version=firered").AssertOK().
+		AssertSee(`<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pokedex-evolution" aria-expanded="false" aria-controls="pokedex-evolution">Evolution</button>`).
+		AssertSee(`<div id="pokedex-evolution" class="accordion-collapse collapse">`).
+		AssertDontSee("text-uppercase").
 		AssertSeeInOrder(
-			`<a href="/lookup?name=bulbasaur&amp;version=firered" class="list-group-item list-group-item-action">`,
+			`<a href="/pokedex?name=bulbasaur&amp;version=firered" class="list-group-item list-group-item-action">`,
 			`<span class="fw-semibold">Bulbasaur</span>`,
-			`<a href="/lookup?name=ivysaur&amp;version=firered" class="list-group-item list-group-item-action active" aria-current="true">`,
-			`<span class="fw-semibold">Ivysaur</span> <span class="small">from Bulbasaur · Lv 16</span>`,
-			`<a href="/lookup?name=venusaur&amp;version=firered" class="list-group-item list-group-item-action">`,
-			`<span class="fw-semibold">Venusaur</span> <span class="small text-body-secondary">from Ivysaur · Lv 32</span>`,
+			`<a href="/pokedex?name=ivysaur&amp;version=firered" class="list-group-item list-group-item-action active" aria-current="true">`,
+			`<span class="fw-semibold">Ivysaur</span> <span class="small">from Bulbasaur · lvl 16</span>`,
+			`<a href="/pokedex?name=venusaur&amp;version=firered" class="list-group-item list-group-item-action">`,
+			`<span class="fw-semibold">Venusaur</span> <span class="small text-body-secondary">from Ivysaur · lvl 32</span>`,
 		)
 
-	client.Get("/lookup?name=tauros&version=firered").AssertOK().
+	client.Get("/pokedex?name=tauros&version=firered").AssertOK().
 		AssertSee("Doesn't evolve in FireRed.")
 }
 

@@ -1,4 +1,4 @@
-package lookup
+package pokedex
 
 import (
 	"errors"
@@ -42,7 +42,7 @@ type familyStageView struct {
 	Current bool
 }
 
-type lookupPage struct {
+type pokedexPage struct {
 	Version             string
 	Versions            []string
 	Name                string
@@ -58,13 +58,13 @@ type lookupPage struct {
 	Family []familyStageView
 }
 
-type lookupQuery struct {
+type pokedexQuery struct {
 	Version string `json:"version"`
 	Name    string `json:"name"`
 }
 
 func Index(r *web.Request) *web.Response {
-	var query lookupQuery
+	var query pokedexQuery
 	if err := r.QueryInto(&query); err != nil {
 		return web.Fail(err)
 	}
@@ -77,29 +77,29 @@ func Index(r *web.Request) *web.Response {
 	version := pokeapi.NormalizeVersion(query.Version)
 	if version == "" {
 		if strings.TrimSpace(query.Version) != "" {
-			return web.Redirect("/lookup").With("error", "Unknown game version.")
+			return web.Redirect("/pokedex").With("error", "Unknown game version.")
 		}
 		version = choice.DefaultVersion()
 	}
 
 	name := strings.TrimSpace(query.Name)
-	page := lookupPage{
+	page := pokedexPage{
 		Version:  version,
 		Versions: choice.Versions(version),
 		Name:     name,
 	}
 	if name == "" {
-		return web.View("lookup.index", page)
+		return web.View("pokedex.index", page)
 	}
 	if utf8.RuneCountInString(name) > 100 {
 		page.Error = "Pokémon not found."
-		return web.View("lookup.index", page)
+		return web.View("pokedex.index", page)
 	}
 
 	pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), name)
 	if err != nil {
 		page.Error = pokemonErrorMessage(err)
-		return web.View("lookup.index", page)
+		return web.View("pokedex.index", page)
 	}
 
 	page.OpponentName = pokemon.Name
@@ -117,13 +117,13 @@ func Index(r *web.Request) *web.Response {
 
 	loadRecommendations(r, version, pokeapi.Matchup{Types: pokemon.Types, Relations: damage}, &page)
 
-	return web.View("lookup.index", page)
+	return web.View("pokedex.index", page)
 }
 
 // loadRecommendations fills the three rankings from the signed-in user's
 // active team for the selected game. An empty team keeps the lookup result and
 // sees a prompt instead of picks. The route requires sign-in, so user is set.
-func loadRecommendations(r *web.Request, version string, opponent pokeapi.Matchup, page *lookupPage) {
+func loadRecommendations(r *web.Request, version string, opponent pokeapi.Matchup, page *pokedexPage) {
 	user := models.CurrentUser(r)
 	if user == nil {
 		return

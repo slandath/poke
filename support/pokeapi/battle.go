@@ -399,32 +399,32 @@ func survivorBetter(a, b Duel) bool {
 	return a.Index < b.Index
 }
 
-// Reason is the pick's one reason line (spec 10, decision 14), such as
-// "Surf: 2HKO (52% per hit, crit 78%). Their best: Bite, 21% (crit 32%). You
-// move first." Your percentages round down and theirs round up, so both stay
-// at the conservative end.
-func (m Duel) Reason() string {
-	var parts []string
+// Reasons are the pick's reason bullets (spec 14, decision 20, amending spec
+// 10 decision 14), such as "Surf: 2HKO, 52% per hit, crit 78%", "Their best:
+// Bite, 21%, crit 32%" and "You move first". Your percentages round down and
+// theirs round up, so both stay at the conservative end.
+func (m Duel) Reasons() []string {
+	var reasons []string
 
 	if m.Yours.None() {
-		parts = append(parts, "No damaging move modeled.")
+		reasons = append(reasons, "No damaging move modeled")
 	} else {
-		parts = append(parts, fmt.Sprintf("%s: %s (%d%% per hit, crit %d%%).",
+		reasons = append(reasons, fmt.Sprintf("%s: %s, %d%% per hit, crit %d%%",
 			m.Yours.Move, koLabel(m.Yours.Hits),
 			percentDown(m.Yours.Damage, m.OpponentHP), percentDown(m.Yours.Crit, m.OpponentHP)))
 	}
 
 	if m.Theirs.None() {
-		parts = append(parts, "Their best: no damaging move modeled.")
+		reasons = append(reasons, "Their best: no damaging move modeled")
 	} else {
-		parts = append(parts, fmt.Sprintf("Their best: %s, %d%% (crit %d%%).",
+		reasons = append(reasons, fmt.Sprintf("Their best: %s, %d%%, crit %d%%",
 			m.Theirs.Move, percentUp(m.Theirs.Damage, m.MemberHP), percentUp(m.Theirs.Crit, m.MemberHP)))
 	}
 
 	if m.YouFirst {
-		parts = append(parts, "You move first.")
+		reasons = append(reasons, "You move first")
 	} else {
-		parts = append(parts, "They move first.")
+		reasons = append(reasons, "They move first")
 	}
 
 	var skipped []string
@@ -435,10 +435,10 @@ func (m Duel) Reason() string {
 		skipped = append(skipped, move+" (theirs)")
 	}
 	if len(skipped) > 0 {
-		parts = append(parts, "Not modeled: "+strings.Join(skipped, ", ")+".")
+		reasons = append(reasons, "Not modeled: "+strings.Join(skipped, ", "))
 	}
 
-	return strings.Join(parts, " ")
+	return reasons
 }
 
 func koLabel(hits int) string {

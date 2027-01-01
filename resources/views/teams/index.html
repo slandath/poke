@@ -3,54 +3,37 @@
 {{define "title"}}{{gameVersion .Version}} team · Poke{{end}}
 
 {{define "content"}}
-<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+<div class="d-flex flex-wrap align-items-baseline gap-2 mb-4">
     <h1 class="h2 mb-0">Team</h1>
-    <div class="dropdown">
-        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="game-picker" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-controller me-1" aria-hidden="true"></i><span class="visually-hidden">Game: </span>{{gameVersion .Version}}
-        </button>
-        <ul class="dropdown-menu game-picker-menu" aria-labelledby="game-picker">
-            {{range $g, $generation := .Generations}}
-            {{if $g}}<li><hr class="dropdown-divider"></li>{{end}}
-            <li><h6 class="dropdown-header">{{$generation.Name}}</h6></li>
-            {{range $generation.Versions}}
-            <li><a class="dropdown-item{{if eq . $.Version}} active{{end}}" href="/teams?version={{.}}"{{if eq . $.Version}} aria-current="true"{{end}}>{{gameVersion .}}{{if eq . $.Current}}<span class="badge text-bg-secondary ms-2">Current</span>{{end}}</a></li>
-            {{end}}
-            {{end}}
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="/games"><i class="bi bi-gear me-2" aria-hidden="true"></i>{{if .GamesChosen}}Edit my games…{{else}}Choose my games…{{end}}</a></li>
-        </ul>
-    </div>
-    {{if eq .Version .Current}}
-    <span class="badge text-bg-primary">Current game</span>
-    {{else if .CanSetCurrent}}
-    <form method="POST" action="/games/current">
-        {{csrfField}}
-        {{methodField "PUT"}}
-        <button type="submit" class="btn btn-outline-primary" name="version" value="{{.Version}}"><i class="bi bi-pin-angle me-1" aria-hidden="true"></i>Set as current game</button>
-    </form>
-    {{end}}
+    <span class="text-body-secondary">{{gameVersion .Version}}</span>
 </div>
 
-<section class="card mb-4">
-    <div class="card-body">
-        <h2 class="h5 card-title">Add a Pokémon</h2>
-        <form method="POST" action="/teams" class="row g-2 align-items-start">
-            {{csrfField}}
-            <input type="hidden" name="version" value="{{.Version}}">
-            <div class="col-12 col-sm">
-                <label for="pokemon" class="form-label">Name</label>
-                {{with (errors).Messages "pokemon"}}
-                <input id="pokemon" name="pokemon" type="text" class="form-control is-invalid" value="{{old "pokemon"}}" required maxlength="100" aria-invalid="true" aria-describedby="pokemon-feedback">
-                <div id="pokemon-feedback" class="invalid-feedback">{{range .}}{{.}} {{end}}</div>
-                {{else}}
-                <input id="pokemon" name="pokemon" type="text" class="form-control" required maxlength="100">
-                {{end}}
+{{$addOpen := or (not .Members) ((errors).Messages "pokemon") (old "pokemon")}}
+<section class="accordion mb-4">
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button{{if not $addOpen}} collapsed{{end}}" type="button" data-bs-toggle="collapse" data-bs-target="#add-pokemon" aria-expanded="{{if $addOpen}}true{{else}}false{{end}}" aria-controls="add-pokemon">Add a Pokémon</button>
+        </h2>
+        <div id="add-pokemon" class="accordion-collapse collapse{{if $addOpen}} show{{end}}">
+            <div class="accordion-body">
+                <form method="POST" action="/teams" class="row g-2 align-items-start">
+                    {{csrfField}}
+                    <input type="hidden" name="version" value="{{.Version}}">
+                    <div class="col-12 col-sm">
+                        <label for="pokemon" class="form-label">Name</label>
+                        {{with (errors).Messages "pokemon"}}
+                        <input id="pokemon" name="pokemon" type="text" class="form-control is-invalid" value="{{old "pokemon"}}" required maxlength="100" aria-invalid="true" aria-describedby="pokemon-feedback">
+                        <div id="pokemon-feedback" class="invalid-feedback">{{range .}}{{.}} {{end}}</div>
+                        {{else}}
+                        <input id="pokemon" name="pokemon" type="text" class="form-control" value="{{old "pokemon"}}" required maxlength="100">
+                        {{end}}
+                    </div>
+                    <div class="col-12 col-sm-auto align-self-sm-end">
+                        <button type="submit" class="btn btn-primary w-100" aria-label="Add" data-bs-toggle="tooltip" data-bs-title="Add"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                    </div>
+                </form>
             </div>
-            <div class="col-12 col-sm-auto align-self-sm-end">
-                <button type="submit" class="btn btn-primary w-100" aria-label="Add" data-bs-toggle="tooltip" data-bs-title="Add"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
-            </div>
-        </form>
+        </div>
     </div>
 </section>
 
@@ -74,20 +57,7 @@
                     {{if $.Editable}}
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <h3 class="h5 card-title mb-0">{{.Name}}</h3>
-                        {{if .LevelSet}}
-                        <span class="text-body-secondary">Lv {{.Level}}</span>
-                        <form method="POST" action="/teams/{{.Slug}}/level">
-                            {{csrfField}}
-                            <input type="hidden" name="version" value="{{$.Version}}">
-                            {{if ge .Level 100}}
-                            <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up {{.Name}}" disabled><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
-                            {{else}}
-                            <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up {{.Name}}" data-bs-toggle="tooltip" data-bs-title="Level up {{.Name}}"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
-                            {{end}}
-                        </form>
-                        {{else}}
-                        <a href="/teams/{{.Slug}}/edit?version={{$.Version}}" class="btn btn-sm btn-link">Set level</a>
-                        {{end}}
+                        {{if .LevelSet}}<span class="text-body-secondary">lvl {{.Level}}</span>{{end}}
                     </div>
                     {{else}}
                     <h3 class="h5 card-title mb-2">{{.Name}}</h3>
@@ -126,6 +96,19 @@
             <div class="card-footer bg-transparent d-flex justify-content-end gap-2 px-4 py-3">
                 {{if $.Editable}}
                 <a href="/teams/{{.Name}}/edit?version={{$.Version}}" class="btn btn-sm btn-outline-secondary" aria-label="Edit" data-bs-toggle="tooltip" data-bs-title="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                {{if .LevelSet}}
+                <form method="POST" action="/teams/{{.Slug}}/level">
+                    {{csrfField}}
+                    <input type="hidden" name="version" value="{{$.Version}}">
+                    {{if ge .Level 100}}
+                    <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up {{.Name}}" disabled><i class="bi bi-chevron-double-up" aria-hidden="true"></i></button>
+                    {{else}}
+                    <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Level up {{.Name}}" data-bs-toggle="tooltip" data-bs-title="Level up {{.Name}}"><i class="bi bi-chevron-double-up" aria-hidden="true"></i></button>
+                    {{end}}
+                </form>
+                {{else}}
+                <a href="/teams/{{.Slug}}/edit?version={{$.Version}}" class="btn btn-sm btn-outline-primary">Set level</a>
+                {{end}}
                 {{end}}
                 {{if .Evolutions}}
                 <div class="dropdown">
@@ -168,13 +151,6 @@
 </div>
 {{end}}
 
-<section class="card">
-    <div class="card-body">
-        <h2 class="h5 card-title">Enshrine this team</h2>
-        <p class="card-text text-body-secondary">Freeze this roster into your Hall of Fame, then start a fresh team for this game.</p>
-        <button type="button" class="btn btn-primary" aria-label="Enshrine team" data-bs-toggle="modal" data-bs-target="#enshrine-dialog" data-bs-title="Enshrine team"><i class="bi bi-trophy" aria-hidden="true"></i></button>
-    </div>
-</section>
 
 <div class="modal fade" id="enshrine-dialog" tabindex="-1" aria-labelledby="enshrine-dialog-title" aria-hidden="true"{{if or ((errors).Messages "title") ((errors).Messages "notes")}} data-show-on-load{{end}}>
     <div class="modal-dialog modal-dialog-centered">
@@ -216,4 +192,26 @@
 {{else}}
 <div class="alert alert-secondary" role="status">Your {{gameVersion .Version}} team is empty. Add your first Pokémon above.</div>
 {{end}}
+
+<div class="d-flex flex-wrap gap-2">
+    {{if .Members}}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#enshrine-dialog" data-bs-title="Add this roster into your Hall of Fame."><i class="bi bi-trophy me-1" aria-hidden="true"></i>Enshrine this team</button>
+    {{end}}
+    <div class="dropup">
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="other-teams" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-people me-1" aria-hidden="true"></i>View other teams
+        </button>
+        <ul class="dropdown-menu game-picker-menu" aria-labelledby="other-teams">
+            {{range $g, $generation := .Generations}}
+            {{if $g}}<li><hr class="dropdown-divider"></li>{{end}}
+            <li><h6 class="dropdown-header">{{$generation.Name}}</h6></li>
+            {{range $generation.Versions}}
+            <li><a class="dropdown-item" href="/teams?version={{.}}">{{gameVersion .}}{{if eq . $.Current}}<span class="badge text-bg-secondary ms-2">Current</span>{{end}}</a></li>
+            {{end}}
+            {{end}}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/games"><i class="bi bi-gear me-2" aria-hidden="true"></i>{{if .GamesChosen}}Edit my games…{{else}}Choose my games…{{end}}</a></li>
+        </ul>
+    </div>
+</div>
 {{end}}

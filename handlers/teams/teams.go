@@ -144,12 +144,11 @@ type indexPage struct {
 	Editable    bool
 	Generations []pokeapi.GameGeneration
 	GamesChosen bool
-	// Current is the current game, or ""; CanSetCurrent shows the "Set as
-	// current game" button (spec 11, detail 18).
-	Current       string
-	CanSetCurrent bool
-	Members       []memberView
-	Error         string
+	// Current is the current game, or "", for the "Current" badge in the
+	// View other teams menu (spec 14, decision 6).
+	Current string
+	Members []memberView
+	Error   string
 }
 
 func Index(r *web.Request) *web.Response {
@@ -189,7 +188,6 @@ func Index(r *web.Request) *web.Response {
 		GamesChosen: choice.Chosen,
 		Current:     choice.Current,
 	}
-	page.CanSetCurrent = version != choice.Current && choice.CanBeCurrent(version)
 	for _, member := range members {
 		pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), member.Name)
 		if err != nil {
@@ -246,10 +244,10 @@ func Store(r *web.Request) *web.Response {
 
 	pokemon, _, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), form.Pokemon)
 	if errors.Is(err, pokeapi.ErrNotFound) {
-		return web.Redirect("/teams?version="+version).With("error", "Pokémon not found.")
+		return web.Redirect("/teams?version="+version).With("error", "Pokémon not found.").WithInput()
 	}
 	if err != nil {
-		return web.Redirect("/teams?version="+version).With("error", pokemonUnavailableMessage(err))
+		return web.Redirect("/teams?version="+version).With("error", pokemonUnavailableMessage(err)).WithInput()
 	}
 
 	user := models.CurrentUser(r)
@@ -263,7 +261,7 @@ func Store(r *web.Request) *web.Response {
 		return failure
 	}
 	if err := canAddPokemon(existing, pokemon.Name); err != nil {
-		return web.Redirect("/teams?version="+version).With("error", err.Error()+".")
+		return web.Redirect("/teams?version="+version).With("error", err.Error()+".").WithInput()
 	}
 
 	if err := model.Create(r, &models.TeamPokemon{TeamID: team.ID, Name: pokemon.Name}); err != nil {

@@ -172,7 +172,7 @@ func TestNavShowsBattleNextToLookup(t *testing.T) {
 
 	client.Get("/battle").AssertOK().
 		AssertSee("<h1 class=\"h2 mb-0\">Battle Companion</h1>").
-		AssertSeeInOrder(`href="/lookup"`, `<a class="nav-link active" href="/battle" aria-current="page">Battle</a>`)
+		AssertSeeInOrder(`href="/pokedex"`, `<a class="nav-link active" href="/battle" aria-current="page">Battle</a>`)
 }
 
 func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
@@ -192,27 +192,45 @@ func TestBattleCompanionPicksFromTheDamageCalc(t *testing.T) {
 		// STAB 19.5 → 19; ×2 = 38, 2 hits on 56 HP (67%). Crit: 24 → 20 → 30 → 60 (107%).
 		// Tackle back: 10·40·31/25 = 496; /50 = 9; +2 = 11 on 50 HP (22%), crit 16 (32%).
 		// Geodude also survives but needs 3 hits (Rock Throw 24), so Piplup wins.
-		`<h3 class="h5 mb-1">Ponyta <span class="text-body-secondary fw-normal">Lv 20</span></h3>`,
-		`Send in <strong>Piplup</strong>, use <strong>Surf</strong>`,
-		`Surf: 2HKO (67% per hit, crit 107%). Their best: Tackle, 22% (crit 32%). They move first.`,
+		`<h3 class="h5 mb-1">Ponyta</h3>`,
+		`<span class="fw-bold">VS</span>`,
+		`<img src="https://example.com/piplup.png" alt="">`,
+		`<p class="h5 mb-0">Piplup</p>`,
+		`Use <strong>Surf</strong>`,
+		`<li>Surf: 2HKO, 67% per hit, crit 107%</li>`,
+		`<li>Their best: Tackle, 22%, crit 32%</li>`,
+		`<li>They move first</li>`,
 		// Starly (Normal/Flying, Lv 15: HP 44, stats 24; moves Tackle, Growl, Quick Attack).
 		// Piplup: Surf 25 → 2 hits, takes Tackle 12 of 50. Geodude: Rock Throw
 		// 10·50·25/24 = 520; /50 = 10; +2 = 12; low 10; STAB 15; ×2 = 30 → 2 hits (68%),
 		// crit 18 → 15 → 22 → 44 (100%); takes Tackle 12 → ½ = 6 of 50 (12%), crit 9 (18%).
 		// Both take 2 hits, Geodude takes less damage, so Geodude wins.
-		`<h3 class="h5 mb-1">Starly <span class="text-body-secondary fw-normal">Lv 15</span></h3>`,
-		`Send in <strong>Geodude</strong>, use <strong>Rock Throw</strong>`,
-		`Rock Throw: 2HKO (68% per hit, crit 100%). Their best: Tackle, 12% (crit 18%). They move first. Not modeled: Fissure (yours).`,
+		`<h3 class="h5 mb-1">Starly</h3>`,
+		`<span class="fw-bold">VS</span>`,
+		`<img src="https://example.com/geodude.png" alt="">`,
+		`<p class="h5 mb-0">Geodude</p>`,
+		`Use <strong>Rock Throw</strong>`,
+		`<li>Rock Throw: 2HKO, 68% per hit, crit 100%</li>`,
+		`<li>Their best: Tackle, 12%, crit 18%</li>`,
+		`<li>They move first</li>`,
+		`<li>Not modeled: Fissure (yours)</li>`,
 		// Gastly (Ghost/Poison, Lv 18: HP 51, stats 28, speed 28; moves Lick, Night Shade).
 		// Surf: 10·90·25/28 = 803; /50 = 16; +2 = 18; low 15; STAB 22 → 3 hits (43%),
 		// crit 27 → 22 → 33 (64%). Night Shade deals 18 (36%), 3 hits; Piplup moves
 		// first (29 > 28), so 3 ≤ 3 survives. Geodude's Tackle can't touch a Ghost and
 		// Rock Throw needs 5 hits, so it doesn't.
-		`<h3 class="h5 mb-1">Gastly <span class="text-body-secondary fw-normal">Lv 18</span></h3>`,
-		`Send in <strong>Piplup</strong>, use <strong>Surf</strong>`,
-		`Surf: 3HKO (43% per hit, crit 64%). Their best: Night Shade, 36% (crit 36%). You move first.`,
+		`<h3 class="h5 mb-1">Gastly</h3>`,
+		`<span class="fw-bold">VS</span>`,
+		`<img src="https://example.com/piplup.png" alt="">`,
+		`<p class="h5 mb-0">Piplup</p>`,
+		`Use <strong>Surf</strong>`,
+		`<li>Surf: 3HKO, 43% per hit, crit 64%</li>`,
+		`<li>Their best: Night Shade, 36%, crit 36%</li>`,
+		`<li>You move first</li>`,
 	)
-	res.AssertDontSee("No safe pick").
+	// The opponent's level isn't on the card (spec 14, decision 18).
+	res.AssertDontSee("lvl 20").AssertDontSee("Lv 20").AssertDontSee("Send in").
+		AssertDontSee("No safe pick").
 		AssertDontSee("Damage calc isn't available").
 		AssertDontSee("Not considered")
 }
@@ -227,8 +245,8 @@ func TestBattleCompanionFlagsNoSafePickAndListsMembersWithoutData(t *testing.T) 
 
 	client.ActingAs(user).Get(party("brilliant-diamond", "gastly", "18")).AssertOK().
 		AssertSeeInOrder(
-			`Send in <strong>Geodude</strong>, use <strong>Rock Throw</strong>`,
-			`<span class="badge text-bg-warning">No safe pick: it gets KO'd first</span>`,
+			`<p class="h5 mb-0">Geodude</p>`,
+			`Use <strong>Rock Throw</strong> <span class="badge text-bg-warning">No safe pick: it gets KO'd first</span>`,
 			`Not considered: set a level and moves`,
 			`<a href="/teams/Piplup/edit?version=brilliant-diamond" class="list-group-item list-group-item-action`,
 		)
@@ -251,7 +269,8 @@ func TestBattleCompanionMarksOnlyTheBadRows(t *testing.T) {
 		AssertSee(`<div id="l-3-feedback" class="invalid-feedback">Enter a level from 1 to 100.</div>`).
 		AssertSee(`<div id="p-4-feedback" class="invalid-feedback">Snivy isn&#39;t in Brilliant Diamond.</div>`).
 		AssertSee(`<input id="p-0" name="p[0]" type="text" class="form-control" value="ponyta"`).
-		AssertSee(`Send in <strong>Piplup</strong>, use <strong>Surf</strong>`)
+		AssertSee(`<p class="h5 mb-0">Piplup</p>`).
+		AssertSee(`Use <strong>Surf</strong>`)
 	if got := strings.Count(res.Body, `<article class="card h-100">`); got != 1 {
 		t.Fatalf("opponent cards = %d, want 1", got)
 	}
@@ -266,8 +285,8 @@ func TestBattleCompanionWithoutConsideredMembersStillShowsTheParty(t *testing.T)
 	client.ActingAs(user).Get(party("brilliant-diamond", "ponyta", "20", "starly", "15")).AssertOK().
 		AssertSee("Add Pokémon to your team and set their level and moves to get picks.").
 		AssertSee(`<a href="/teams?version=brilliant-diamond" class="alert-link">Go to your team</a>`).
-		AssertSeeInOrder(">Ponyta <", ">Starly <").
-		AssertDontSee("Send in")
+		AssertSeeInOrder(`<h3 class="h5 mb-1">Ponyta</h3>`, `<h3 class="h5 mb-1">Starly</h3>`).
+		AssertDontSee(`<span class="fw-bold">VS</span>`)
 }
 
 func TestBattleCompanionFallsBackToTypesInOtherGames(t *testing.T) {
@@ -280,8 +299,9 @@ func TestBattleCompanionFallsBackToTypesInOtherGames(t *testing.T) {
 	// Levels are ignored; Geodude's Rock and Ground hit Fire super effectively.
 	client.ActingAs(user).Get(party("firered", "ponyta", "")).AssertOK().
 		AssertSee(`<div class="alert alert-info" role="status">Damage calc isn't available for this game yet. Picks use types only.</div>`).
-		AssertSee(`Send in <strong>Geodude</strong>`).
-		AssertDontSee(`, use <strong>`).
+		AssertSeeInOrder(`<span class="fw-bold">VS</span>`, `<img src="https://example.com/geodude.png" alt="">`, `<p class="h5 mb-0">Geodude</p>`,
+			`<li>Weak to nothing from Fire</li>`).
+		AssertDontSee(`Use <strong>`).
 		AssertDontSee("Enter a level")
 }
 

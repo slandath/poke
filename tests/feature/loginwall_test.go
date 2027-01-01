@@ -15,8 +15,8 @@ func TestGuestIsRedirectedToLogin(t *testing.T) {
 
 	for _, path := range []string{
 		"/",
-		"/lookup",
-		"/lookup?name=pikachu",
+		"/pokedex",
+		"/pokedex?name=pikachu",
 		"/guides",
 		"/guides/firered",
 		"/guides/firered/about",

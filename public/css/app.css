@@ -282,7 +282,7 @@
     font-weight: 700;
 }
 
-/* Sprite tile on lookup and roster cards: the sprite is ~128px (lookup) or ~72px (roster);
+/* Sprite tile on Pokédex and roster cards: the sprite is ~128px (Pokédex) or ~72px (roster);
    the tile adds its padding and border around it (spec 05, decision 7). */
 .pokemon-sprite {
     flex: 0 0 auto;
@@ -309,4 +309,15 @@
 .game-picker-menu {
     max-height: min(70vh, 32rem);
     overflow-y: auto;
+}
+
+/* Navbar background (spec 14, detail 36): today's tertiary gray in dark mode, one
+   step darker ($gray-200 via --bs-secondary-bg) in light mode. The bg-body-tertiary
+   utility is !important, so the bar uses this class instead. */
+.app-navbar {
+    background-color: var(--bs-tertiary-bg);
+}
+
+[data-bs-theme="light"] .app-navbar {
+    background-color: var(--bs-secondary-bg);
 }

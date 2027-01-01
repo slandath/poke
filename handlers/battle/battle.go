@@ -46,14 +46,16 @@ type rowView struct {
 // opponentView is one opponent's card.
 type opponentView struct {
 	Name    string
-	Level   int
 	Types   []string
 	Sprites string
 	// Pick is the member to send in; empty when there is no pick.
-	Pick   string
-	Move   string
-	Reason string
-	NoSafe bool
+	// PickSprites is its sprite, for the card's VS header (spec 14,
+	// decision 17).
+	Pick        string
+	PickSprites string
+	Move        string
+	Reasons     []string
+	NoSafe      bool
 }
 
 type memberLink struct {
@@ -197,6 +199,7 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 	chart := pokeapi.TypeChart{}
 
 	var team []pokeapi.Battler
+	sprites := map[string]string{}
 	for _, member := range members {
 		if !member.HasBattleData() {
 			page.NotConsidered = append(page.NotConsidered, memberLink{Name: member.Name})
@@ -217,6 +220,7 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 		if err := pokeapi.LoadTypeChart(r, pokeapi.BaseURL(), chart, pokemon.Types); err != nil {
 			return err
 		}
+		sprites[pokemon.Name] = pokemon.Sprites
 		team = append(team, pokeapi.Battler{
 			Name:  pokemon.Name,
 			Types: pokemon.Types,
@@ -257,8 +261,9 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 			}
 			if pick, safe, ok := pokeapi.Pick(duels); ok {
 				view.Pick = pick.Member
+				view.PickSprites = sprites[pick.Member]
 				view.Move = pick.Yours.Move
-				view.Reason = pick.Reason()
+				view.Reasons = pick.Reasons()
 				view.NoSafe = !safe
 			}
 		}
@@ -268,15 +273,17 @@ func damagePicks(r *web.Request, version string, members []models.TeamPokemon, o
 	return nil
 }
 
-// typePicks gives each opponent Lookup's combined type-only pick, for games
+// typePicks gives each opponent Pokédex's combined type-only pick, for games
 // without damage rules (spec 10, decision 17).
 func typePicks(r *web.Request, members []models.TeamPokemon, opponents []opponentRow, page *battlePage) error {
 	matchups := make([]pokeapi.MemberMatchup, 0, len(members))
+	sprites := map[string]string{}
 	for _, member := range members {
 		pokemon, damage, err := pokeapi.LookupCached(r, pokeapi.BaseURL(), member.Name)
 		if err != nil {
 			return err
 		}
+		sprites[pokemon.Name] = pokemon.Sprites
 		matchups = append(matchups, pokeapi.MemberMatchup{Name: pokemon.Name, Types: pokemon.Types, Relations: damage})
 	}
 	if len(matchups) == 0 {
@@ -288,12 +295,24 @@ func typePicks(r *web.Request, members []models.TeamPokemon, opponents []opponen
 		ranked := pokeapi.RankCombined(pokeapi.Matchup{Types: row.pokemon.Types, Relations: row.damage}, matchups)
 		if len(ranked) > 0 {
 			view.Pick = ranked[0].Name
-			view.Reason = ranked[0].Reason
+			view.PickSprites = sprites[ranked[0].Name]
+			view.Reasons = typeReasons(ranked[0].Reason)
 		}
 		page.Opponents = append(page.Opponents, view)
 	}
 
 	return nil
+}
+
+// typeReasons splits a type-only reason line ("Weak to nothing from Rock;
+// resists Normal; ….") into one bullet per clause (spec 14, detail 39).
+func typeReasons(reason string) []string {
+	clauses := strings.Split(strings.TrimSuffix(reason, "."), "; ")
+	for i, clause := range clauses {
+		clauses[i] = pokeapi.Capitalize(clause)
+	}
+
+	return clauses
 }
 
 // prepRoster reads the prep parameter: on a game with prep data it returns
@@ -344,7 +363,6 @@ func prepQuery(version, starter string) string {
 func opponentCard(row opponentRow) opponentView {
 	return opponentView{
 		Name:    row.pokemon.Name,
-		Level:   row.level,
 		Types:   row.pokemon.Types,
 		Sprites: row.pokemon.Sprites,
 	}
